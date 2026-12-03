@@ -83,7 +83,7 @@ body{margin:0;background:linear-gradient(var(--sky) 0%,var(--sky2) 78%);color:va
 .play,.row .btn{position:relative}
 .play{width:clamp(150px,24vh,210px);height:clamp(150px,24vh,210px);background:var(--grass);box-shadow:inset -9px -9px 0 var(--grassd),inset 9px 9px 0 #9be39b;display:grid;place-items:center}
 .play svg{width:52%;height:52%}
-.themes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:min(100%,720px)}
+.themes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;width:min(100%,820px)}
 .themes .btn{aspect-ratio:1;padding:14%;display:grid;place-items:center;background:var(--card)}
 .themes .btn svg{width:100%;height:100%}
 .chest{width:clamp(140px,26vh,230px)}
@@ -119,7 +119,7 @@ body{margin:0;background:linear-gradient(var(--sky) 0%,var(--sky2) 78%);color:va
 @keyframes hop{40%{transform:translateY(-14px) scale(1.04)}}
 @keyframes wob{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @keyframes glow{to{box-shadow:inset -6px -6px 0 #d9d2bd,0 0 0 8px var(--gold)}}
-@media(max-width:600px){.themes{grid-template-columns:repeat(3,minmax(0,1fr))}.count{font-size:22px}.dots i{width:12px;height:12px}}
+@media(max-width:600px){.themes{grid-template-columns:repeat(4,minmax(0,1fr))}.count{font-size:22px}.dots i{width:12px;height:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -168,6 +168,23 @@ const ART={
  ball:["...rrrr...",".rrrrrrrr.",".rwwrrrrr.","rrwrrrrrrr","wwwwwwwwww","uuuuuuuuuu","uuuuuuuuuu",".uuuuuuuu.",".uuuuuuuu.","...uuuu..."],
  car:["..........","..........","..uuuuuu..","..uaauaau.","uuuuuuuuuu","uuuuuuuuuy","uukkuuukku","..kk...kk.","..........",".........."],
  flower:["...p.p....","..ppppp...",".ppyyypp..","..pyyyp...",".ppyyypp..","..ppppp...","....n.....","..nnn.....","....nnn...","....n....."],
+ mouse:["GG......GG","GlG....GlG","GGggggggGG",".gggggggg.",".gkggggkg.",".gggggggg.","..gggpggg.","..gggggg..","...gggg...",".........."],
+ duck:["...yyyy...","..yyyyyy..","..ykyyyy..","..yyyyooo.","...yyyy...",".yyyyyyyy.","yyyyyyyyyy","yyyYYYyyyy",".yyyyyyyy.","...o..o..."],
+ bear:["BB......BB","BbB....BbB","BBbbbbbbBB",".bbbbbbbb.",".bkbbbbkb.",".bbbttbbb.",".bbtkktbb.",".bbttttbb.","..bbbbbb..",".........."],
+ hat:["..........","..........","...uuuu...","..uuuuuu..",".uuuuuuuu.",".uuuuuuuu.",".UUUUUUUU.","uuuuuuuuuu","UUUUUUUUUU",".........."],
+ shoe:["..........","..........","..........","..rrr.....","..rwrr....","..rrwrrr..",".rrrrrrrrr","rrrrrrrrrr","wwwwwwwwww","llllllllll"],
+ shirt:["..nn..nn..",".nnnNNnnn.","nnnnnnnnnn","nnnnnnnnnn","..nnnnnn..","..nnnnnn..","..nnnnnn..","..nnnnnn..","..nnnnnn..","..NNNNNN.."],
+ sock:["...wwww...","...uuuu...","...wwww...","...uuuu...","...uuuu...","...uuuu...","...uuuuu..","...uuuuuuu","....uuuuuu",".........."],
+ mom:["..BBBBBB..",".BBBBBBBB.","BBmmmmmmBB","BmwkmmwkmB","BmmmmmmmmB","BmmmMMmmmB","BmmmmmmmmB","BBmrrrrmBB","BB.mmmm.BB","BB......BB"],
+ dad:["..........",".kkkkkkkk.",".kmmmmmmk.",".mwkmmwkm.","MmmmmmmmmM","MmmmMMmmmM",".mBBBBBBm.",".BBrrrrBB.","..BBBBBB..","...BBBB..."],
+ baby:["....y.....","...y......","..mmmmmm..",".mmmmmmmm.",".mkmmmmkm.",".mmmmmmmm.",".mpmrrmpm.",".mmmmmmmm.","..mmmmmm..",".........."],
+ boy:[".uuuuuuuu.",".uuuuuuuu.","uuuuuuuuuu",".mwkmmwkm.",".mmmmmmmm.","MmmmMMmmmM",".mmmmmmmm.",".mmrrrrmm.","..mmmmmm..","..aaaaaa.."],
+ girl:["p.yyyyyy.p","pyyyyyyyyp","yymmmmmmyy","ymwkmmwkmy","yymmmmmmyy","y.mmMMmm.y","y.mmmmmm.y","..mrrrrm..","...mmmm...","..pppppp.."],
+ ship:["....k.....","....kr....","....krr...","....krrr..","....k.....","bbbbbbbbbb",".bbbbbbbb.","..bbbbbb..","uuuuuuuuuu","aaaaaaaaaa"],
+ book:["..........","..........",".uuu..uuu.","uwwwuuwwwu","uwkkwwkkwu","uwwwwwwwwu","uwkkwwkkwu","uwwwwwwwwu","uuuuuuuuuu",".........."],
+ cup:["..........",".RRRRRR...",".rrrrrrRR.",".rrrrrr..R",".rrrrrr..R",".rrrrrrRR.",".rrrrrr...",".rrrrrr...","..RRRR....",".........."],
+ chair:["..b.......","..b.......","..b.......","..b.......","..bbbbbbb.","..BBBBBBB.","..b....b..","..b....b..","..b....b..","..b....b.."],
+ star:["....yy....","....yy....","...yyyy...","yyyyyyyyyy",".yyyyyyyy.","..yyyyyy..","..yyyyyy..",".yyy..yyy.",".yy....yy.",".........."],
  dia:["..........","..CCCCCC..",".CcwcccccC","CccccccccC",".CccccccC.","..CccccC..","...CccC...","....CC....","..........",".........."],
  grass:["nnnnnnnnnn","nNnnnnNnnn","nNnNnnNnNn","bNbbNbbbNb","bbbbbbbBbb","bBbbbbbbbb","bbbbBbbbbb","bbbbbbbbBb","bBbbbbbbbb","BBBBBBBBBB"],
 };
@@ -176,16 +193,19 @@ const NUMS=['one','two','three','four','five','six','seven','eight','nine','ten'
 
 /* ---------- words (extend here) ---------- */
 const THEMES=[
- {id:'animals',de:'Tiere',icon:'pig',words:['dog','cat','pig','cow','fish','bird','sheep','chicken','frog','spider']},
+ {id:'animals',de:'Tiere',icon:'pig',words:['dog','cat','pig','cow','fish','bird','sheep','chicken','frog','spider','duck','bear','mouse']},
+ {id:'family',de:'Familie',icon:'mom',words:['mom','dad','baby','boy','girl']},
+ {id:'clothes',de:'Kleidung',icon:'hat',words:['hat','shoe','shirt','sock']},
  {id:'colors',de:'Farben',icon:'c:red',words:['red','blue','yellow','green','orange','pink','purple','black','white','brown']},
  {id:'numbers',de:'Zahlen',icon:'n:3',words:NUMS},
  {id:'food',de:'Essen',icon:'apple',words:['apple','banana','bread','egg','milk','cheese','carrot','cake']},
  {id:'body',de:'Körper',icon:'b:nose',words:['nose','eye','mouth','hand','ear','foot','hair']},
- {id:'home',de:'Zuhause',icon:'house',words:['house','ball','car','sun','tree','bed','door','moon','flower']},
+ {id:'home',de:'Zuhause',icon:'house',words:['house','ball','car','sun','tree','bed','door','moon','flower','star','book','cup','chair','ship']},
 ];
 const WORDS={};THEMES.forEach(t=>t.words.forEach((w,i)=>WORDS[w]={id:w,theme:t.id,order:i}));
 const SPOKEN={hair:'hair'};
 function pic(id){
+  if(id.includes('_')){const [c,o]=id.split('_');if(COLORS[c]&&RC[o])return cpic(c,o)}
   if(id.startsWith('c:'))id=id.slice(2);
   if(id.startsWith('n:'))return numPic(+id.slice(2));
   if(id.startsWith('b:'))id=id.slice(2);
@@ -199,6 +219,20 @@ function numPic(n){const per=n<=4?n:n<=6?3:n<=8?4:5,rowsN=Math.ceil(n/per),cell=
     g+=`<svg x="${ox+cell*.06}" y="${oy+cell*.06}" width="${cell*.88}" height="${cell*.88}" viewBox="0 0 10 10" shape-rendering="crispEdges">${px(tile).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`}
   return `<svg viewBox="-.5 -.5 11 11" aria-hidden="true">${g}</svg>`}
 const DIA=()=>px(ART.dia);
+const RC={ball:{r:1,u:1},car:{u:1,U:2},fish:{o:1},flower:{p:1},hat:{u:1,U:2}};
+const TPR_C=['red','blue','green','yellow'],TPR_O=['ball','car','fish','flower','hat'];
+function cpic(c,o){const C=COLORS[c],D=mix(C,'#000000',.3),pal={};for(const [k,v] of Object.entries(RC[o]))pal[k]=v===1?C:D;return px(ART[o],pal)}
+const PAIRS=[['three','tree'],['sheep','ship'],['mouth','mouse'],['cat','hat']];
+const STORIES=[
+ {id:'st1',pages:[['st1_1',['dog']],['st1_2',['dog','red_ball']],['st1_3',['dog','house']],['st1_4',['house','cat']],['st1_5',['dog','cat']]],
+  qs:[['st1_q1',['red_ball','car','apple'],'red_ball','ball'],['st1_q2',['cat','pig','fish'],'cat','cat'],['st1_q3',['red','blue','yellow'],'red','red']]},
+ {id:'st2',pages:[['st2_1',['girl']],['st2_2',['girl','apple']],['st2_3',['girl','milk']],['st2_4',['mom','cake']],['st2_5',['girl','cake']]],
+  qs:[['st2_q1',['apple','banana','egg'],'apple','apple'],['st2_q2',['milk','cheese','bread'],'milk','milk'],['st2_q3',['mom','dad','baby'],'mom','mom']]},
+ {id:'st3',pages:[['st3_1',['sun']],['st3_2',['moon','star']],['st3_3',['boy','bed']],['st3_4',['boy','bear']],['st3_5',['boy','moon']]],
+  qs:[['st3_q1',['bed','car','tree'],'bed','bed'],['st3_q2',['bear','dog','ball'],'bear','bear']]}];
+function storyWords(st){return [...new Set(st.pages.flatMap(p=>p[1]).map(x=>x.includes('_')?x.split('_')[1]:x))]}
+function storyOpen(st){const ws=storyWords(st);return ws.filter(w=>S.cards[w]&&(S.cards[w].S||S.cards[w].seen)).length>=Math.ceil(ws.length*.5)}
+function nextStory(){const open=STORIES.filter(storyOpen);if(!open.length)return null;S.story=S.story||{};return open.sort((a,b)=>(S.story[a.id]||0)-(S.story[b.id]||0))[0]}
 
 /* ---------- FSRS-4.5 scheduler ---------- */
 const W=[0.4,0.6,2.4,5.8,4.93,0.94,0.86,0.01,1.49,0.14,0.94,2.18,0.05,0.34,1.26,0.29,2.61];
@@ -237,7 +271,7 @@ async function flush(){if(!dbRef)return;if(saving){again=true;return}saving=true
 
 /* ---------- audio ---------- */
 let voices=[],tts=null,ac=null;const BUF={};
-const CLIPS=Object.keys(WORDS).concat(Object.keys(WORDS).map(w=>'s_'+w),['great_job','super_great_job','yes','hello_leo']);
+const CLIPS=Object.keys(WORDS).concat(Object.keys(WORDS).map(w=>'s_'+w),['great_job','super_great_job','yes','hello_leo','what_is_this'],TPR_C.flatMap(c=>TPR_O.map(o=>'t_'+c+'_'+o)),STORIES.flatMap(st=>st.pages.map(p=>p[0]).concat(st.qs.map(q=>q[0]))));
 function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}return ac}
 async function loadClips(){const c=actx();if(!c)return;await Promise.all(CLIPS.map(async k=>{try{const r=await fetch('a2/'+k+'.mp3');if(!r.ok)return;const ab=await r.arrayBuffer();BUF[k]=await new Promise((ok,no)=>c.decodeAudioData(ab,ok,no))}catch(e){}}))}
 let clipsP=null;function unlock(){actx();if(!clipsP)clipsP=loadClips()}
@@ -278,7 +312,7 @@ function env(){return parseFloat(getComputedStyle(document.documentElement).getP
 addEventListener('resize',drawWorld);
 
 /* ---------- game ---------- */
-const app=document.getElementById('app');let mode='home',Q=[],qi=0,cur=null,earned=0,graded=new Set(),theme=null;
+let curStory=null;const app=document.getElementById('app');let mode='home',Q=[],qi=0,cur=null,earned=0,graded=new Set(),theme=null;
 const icons={play:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M3 1h1v1h1v1h1v1h1v2H6v1H5v1H4v1H3z" fill="#fff"/></svg>',
  speak:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M1 4h2V3h1V2h1v6H4V7H3V6H1z" fill="#222831"/><path d="M6 4h1v2H6zM7 2h1v1H7zM8 3h1v4H8zM7 7h1v1H7z" fill="#222831"/></svg>',
  again:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7h2v1h2V7h1V3H6V2H4v1H3v1h2v2H1V2h2z" fill="#222831"/></svg>',
@@ -288,9 +322,9 @@ const icons={play:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d
  homei:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M4 1h2v1h1v1h1v1h1v1H8v4H6V6H4v3H2V5H1V4h1V3h1V2h1z" fill="#222831"/></svg>'};
 function bar(){const n=Q.filter(x=>x.t!=='intro').length,d=Q.slice(0,qi).filter(x=>x.t!=='intro').length;
   return `<div class="bar"><div class="count px" id="cnt">${DIA()}<span>${mode==='home'?S.dias:earned}</span></div><div class="dots">${mode==='play'?Array.from({length:n},(_, i)=>`<i class="${i<d?'on':i===d?'now':''}"></i>`).join(''):''}</div><div class="lock" id="lock" aria-label="Eltern: gedrückt halten">Eltern<b></b></div></div>`}
-function home(){endDemo();mode='home';clearTimeout(idleT);app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button>
+function home(){endDemo();mode='home';clearTimeout(idleT);app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1><div class="row" style="align-items:center"><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button>${nextStory()?`<button class="btn" id="story" aria-label="Geschichte" style="width:clamp(96px,15vh,130px);height:clamp(96px,15vh,130px);padding:14px;background:var(--card)">${px(ART.book)}</button>`:''}</div>
   <div class="themes">${THEMES.map(t=>`<button class="btn" data-t="${t.id}" aria-label="${t.de}">${pic(t.icon)}</button>`).join('')}</div></div>`;
-  app.querySelector('#go').onclick=()=>start(null);if(!S.sessions)showHand(app.querySelector('#go'));app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(b.dataset.t));wireLock()}
+  app.querySelector('#go').onclick=()=>start(null);const sb=app.querySelector('#story');if(sb)sb.onclick=()=>start('story');if(!S.sessions)showHand(app.querySelector('#go'));app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(b.dataset.t));wireLock()}
 function buildQueue(th){const now=Date.now(),cards=S.cards,inT=w=>!th||WORDS[w].theme===th;
   const seen=Object.keys(cards).filter(w=>WORDS[w]&&cards[w].S),due=seen.filter(w=>cards[w].due<=now).sort((a,b)=>(th&&inT(b))-(th&&inT(a))||retr(cards[a],now)-retr(cards[b],now)).slice(0,8);
   const fresh=THEMES.filter(t=>!th||t.id===th).flatMap(t=>t.words.filter(w=>!cards[w]||!cards[w].S));
@@ -303,29 +337,37 @@ function buildQueue(th){const now=Date.now(),cards=S.cards,inT=w=>!th||WORDS[w].
   if(!q.length)THEMES[0].words.slice(0,3).forEach(w=>q.push({t:'intro',w},{t:'quiz',w}));
   let k=0;q.forEach(it=>{if(it.t==='quiz'&&rev.includes(it.w)&&(cards[it.w].reps||0)>=2&&(k++%3===1))it.t='yn'});
   if(S.set.speak&&navigator.mediaDevices){const cand=rev.filter(w=>(cards[w].reps||0)>=2);if(cand.length)q.splice(Math.max(1,q.length-1),0,{t:'rep',w:cand[Math.floor(Math.random()*cand.length)]})}
+  const has=w=>cards[w]&&cards[w].S;
+  const pc=PAIRS.filter(pr=>has(pr[0])&&has(pr[1]));if(pc.length){const pr=pc[Math.floor(Math.random()*pc.length)].slice();shuffle(pr);q.splice(Math.floor(q.length/2),0,{t:'pair',w:pr[0],opts0:pr})}
+  const kc=TPR_C.filter(has),ko=TPR_O.filter(has);if(kc.length>=2&&ko.length>=2){for(let i=0;i<2;i++)q.splice(Math.min(q.length,3+i*4),0,tprItem(kc,ko))}
+  const qa=rev.filter(w=>(cards[w].reps||0)>=3);if(qa.length)q.splice(Math.max(1,q.length-1),0,{t:'qa',w:qa[Math.floor(Math.random()*qa.length)]});
   return q}
+function tprItem(kc,ko){const c=kc[Math.floor(Math.random()*kc.length)],o=ko[Math.floor(Math.random()*ko.length)];const oc=kc.filter(x=>x!==c),oo=ko.filter(x=>x!==o);
+  const opts=new Set([c+'_'+o,oc[0]+'_'+o,c+'_'+oo[0]]);let guard=0;while(opts.size<4&&guard++<30)opts.add(TPR_C[Math.floor(Math.random()*4)]+'_'+TPR_O[Math.floor(Math.random()*5)]);
+  return {t:'tpr',w:c+'_'+o,say:'t_'+c+'_'+o,opts0:[...opts]}}
+function storyQueue(st){return st.pages.map(p=>({t:'page',say:p[0],sc:p[1],w:p[0]})).concat(st.qs.map(q=>({t:'sq',say:q[0],w:q[2],opts0:q[1],after:q[3]})))}
 function testQueue(){const seen=Object.keys(S.cards).filter(w=>WORDS[w]&&(S.cards[w].S||S.cards[w].seen));return shuffle(seen).slice(0,20).map(w=>({t:'test',w}))}
 function endDemo(){if(!demo)return;demo=false;try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S=Object.assign({v:1,cards:{},dias:0,sessions:0,set:{voice:'',rate:.85},upd:0},j);else S={v:1,cards:{},dias:0,sessions:0,set:S.set,upd:0}}catch(e){}}
 function demoStart(type){unlock();clearTimeout(idleT);demo=true;theme='demo';const now=Date.now();
   const ws=['dog','cat','red','apple','one','nose'];
   S=JSON.parse(JSON.stringify(S));ws.forEach(w=>{S.cards[w]=S.cards[w]&&S.cards[w].S?S.cards[w]:{S:3,D:5,reps:3,last:now-3*864e5,due:now,ok:3}});
   ['pig','blue','banana','two','eye'].forEach(w=>{if(!S.cards[w]||!S.cards[w].S)S.cards[w]={S:3,D:5,reps:3,last:now-3*864e5,due:now+5*864e5,ok:3}});
-  Q=ws.slice(0,4).map(w=>type==='intro'?{t:'intro',w}:{t:type,w});if(type==='yn')Q.forEach((it,i)=>{if(i%2)it.pic=null});
+  Q=type==='tpr'?[0,1,2].map(()=>tprItem(TPR_C,TPR_O)):type==='pair'?PAIRS.map(pr=>({t:'pair',w:pr[0],opts0:pr.slice()})):type==='story'?storyQueue(STORIES[0]):type==='qa'?['dog','apple'].map(w=>({t:'qa',w})):ws.slice(0,4).map(w=>type==='intro'?{t:'intro',w}:{t:type,w});if(type==='yn')Q.forEach((it,i)=>{if(i%2)it.pic=null});
   qi=0;earned=0;graded=new Set();mode='play';next()}
-function start(th){unlock();clearTimeout(idleT);endDemo();theme=th;Q=th==='test'?testQueue():buildQueue(th);qi=0;earned=0;graded=new Set();mode='play';tone([[1,.01]]);next()}
+function start(th){unlock();clearTimeout(idleT);endDemo();theme=th;if(th==='story'){curStory=nextStory();if(!curStory)return home();Q=storyQueue(curStory)}else Q=th==='test'?testQueue():buildQueue(th);qi=0;earned=0;graded=new Set();mode='play';tone([[1,.01]]);next()}
 function next(){if(qi>=Q.length)return finish();cur=Q[qi];cur.t0=0;cur.miss=0;render()}
 function options(w,n){const t=WORDS[w].theme,pool=THEMES.find(x=>x.id===t).words.filter(x=>x!==w);
   const known=pool.filter(x=>S.cards[x]&&S.cards[x].S),rest=pool.filter(x=>!known.includes(x));shuffle(known);shuffle(rest);
   const o=[w,...known.concat(rest).slice(0,n-1)];return shuffle(o)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function render(){if(cur.t==='yn')return renderYN();if(cur.t==='rep')return renderRep();cur.say=cur.say||cur.w;const w=cur.w,c=S.cards[w]||{};let opts;
-  if(cur.t==='intro')opts=[w];else{const n=cur.t==='test'?4:!c.reps?2:c.reps<3?3:4;opts=options(w,n)}
-  cur.opts=opts;
+function render(){if(cur.t==='yn')return renderYN();if(cur.t==='rep')return renderRep();if(cur.t==='qa')return renderQA();if(cur.t==='page')return renderPage();cur.say=cur.say||cur.w;const w=cur.w,c=S.cards[w]||{};let opts;
+  if(cur.opts0)opts=cur.opts=cur.opts||shuffle([...cur.opts0]);else if(cur.t==='intro')opts=[w];else{const n=cur.t==='test'?4:!c.reps?2:c.reps<3?3:4;opts=options(w,n)}
+  cur.opts=opts;cur.say=cur.say||w;
   app.innerHTML=bar()+`<div class="stage"><button class="btn speak" id="sp" aria-label="Nochmal hören">${icons.speak}</button>
-   <div class="grid ${opts.length===1?'one':opts.length===2?'two':''}">${opts.map(o=>`<button class="btn card" data-w="${o}" aria-label="${o}">${pic(o)}<span class="lbl px">${o}</span></button>`).join('')}</div></div>`;
-  wireLock();app.querySelector('#sp').onclick=()=>{bump();sayKey(w)};
+   <div class="grid ${opts.length===1?'one':opts.length===2?'two':''}">${opts.map(o=>`<button class="btn card" data-w="${o}" aria-label="${o}">${pic(o)}<span class="lbl px">${o.replace('_',' ')}</span></button>`).join('')}</div></div>`;
+  wireLock();app.querySelector('#sp').onclick=()=>{bump();sayKey(cur.say)};
   app.querySelectorAll('.card').forEach(b=>b.onclick=()=>answer(b));
-  setTimeout(()=>{sayKey(w,cur.t==='intro'?2:1,()=>{if(cur&&cur.w===w&&!cur.done&&cur.t==='intro')showHand(app.querySelector('.card'))});cur.t0=Date.now()},250);idle(w)}
+  setTimeout(()=>{sayKey(cur.say,cur.t==='intro'?2:1,()=>{if(cur&&cur.w===w&&!cur.done&&cur.t==='intro')showHand(app.querySelector('.card'))});cur.t0=Date.now()},250);idle(w)}
 let idleT=0,idleN=0;
 function bump(){idleN=0;idle(cur&&cur.w)}
 function idle(w){clearTimeout(idleT);if(mode!=='play'||!cur||cur.done)return;
@@ -345,6 +387,20 @@ function renderYN(){const w=cur.w,t=WORDS[w].theme;if(!cur.pic){const others=THE
       setTimeout(()=>sayKey(match?'yes':'s_'+cur.pic),250);setTimeout(()=>{qi++;next()},match?1600:2600)}
     else{cur.miss++;b.classList.add('wrong');boop();setTimeout(()=>sayKey(cur.say),350)}});
   setTimeout(()=>{sayKey(cur.say);cur.t0=Date.now()},250);idle(w)}
+function renderPage(){const sc=cur.sc;
+  app.innerHTML=stageHead()+`<div class="grid ${sc.length===1?'one':'two'}">${sc.map(x=>`<div class="btn card" style="pointer-events:none">${pic(x)}</div>`).join('')}</div></div>`;
+  wireLock();app.querySelector('#sp').onclick=()=>sayKey(cur.say);cur.done=true;const me=cur;
+  setTimeout(()=>sayKey(cur.say,1,()=>setTimeout(()=>{if(cur===me){qi++;next()}},1100)),300)}
+function renderQA(){const w=cur.w;cur.say='what_is_this';const mic=S.set.speak&&navigator.mediaDevices;
+  app.innerHTML=stageHead()+`<div class="grid one"><div class="btn card" style="pointer-events:none">${pic(w)}</div></div>
+   <div class="choice">${mic?`<button class="btn mic" id="mic" aria-label="Antworten"><i></i>${icons.mic}</button>`:''}</div></div>`;
+  wireLock();app.querySelector('#sp').onclick=()=>{bump();sayKey(cur.say)};
+  const model=(cb)=>sayKey('s_'+w,1,cb),end=(el)=>{yay();earned++;flyDia(el||app.querySelector('.card'));setTimeout(()=>{qi++;next()},1400)};
+  if(mic){const m=app.querySelector('#mic');m.onclick=async()=>{if(cur.done)return;cur.done=true;clearTimeout(idleT);m.querySelectorAll('.hand').forEach(h=>h.remove());
+      const ms=2800;m.style.setProperty('--rt',ms/1000+'s');m.classList.add('rec');let buf=null;try{buf=await record(ms)}catch(e){}
+      m.classList.remove('rec');m.classList.add('off');model(()=>setTimeout(()=>{if(!buf||!playClip(buf,()=>setTimeout(()=>end(m),300),2.2))end(m)},350))};
+    setTimeout(()=>{sayKey(cur.say,1,()=>{if(!cur.done)showHand(m)});cur.t0=Date.now()},250);idle(w)}
+  else{cur.done=true;const me=cur;setTimeout(()=>sayKey(cur.say,1,()=>setTimeout(()=>{if(cur===me)model(()=>end())},3500)),250)}}
 function renderRep(){const w=cur.w;cur.say=w;
   app.innerHTML=stageHead()+`<div class="grid one"><div class="btn card" style="pointer-events:none">${pic(w)}</div></div>
    <div class="choice"><button class="btn mic" id="mic" aria-label="Nachsprechen"><i></i>${icons.mic}</button></div></div>`;
@@ -367,14 +423,14 @@ function answer(b){const w=cur.w,pick=b.dataset.w;if(cur.done)return;bump();b.qu
     if(cur.t==='quiz'&&!graded.has(w)){graded.add(w);const g=cur.miss?1:(Date.now()-cur.t0<8000?3:2);const c=S.cards[w]=S.cards[w]||{};grade(c,g,Date.now());
       if(g===1){const back=Math.min(Q.length,qi+3);Q.splice(back,0,{t:'quiz',w})}save()}
     else if(cur.t==='intro'){S.cards[w]=S.cards[w]||{};S.cards[w].seen=Date.now();save()}
-    clearTimeout(idleT);setTimeout(()=>sayKey(w),150);setTimeout(()=>{qi++;next()},1700)}
-  else{cur.miss++;b.classList.add('wrong');boop();setTimeout(()=>sayKey(w),350);
+    clearTimeout(idleT);setTimeout(()=>sayKey(cur.after||cur.say||w),150);setTimeout(()=>{qi++;next()},cur.t==='tpr'?2200:1700)}
+  else{cur.miss++;b.classList.add('wrong');boop();setTimeout(()=>sayKey(cur.say||w),350);
     if(cur.miss>=2){const r=app.querySelector(`.card[data-w="${w}"]`);r&&r.classList.add('hint')}}}
 function flyDia(from){const f=document.createElement('div');f.className='fly';f.innerHTML=DIA();const a=from.getBoundingClientRect(),t=document.getElementById('cnt').getBoundingClientRect();
   f.style.left=(a.left+a.width/2-22)+'px';f.style.top=(a.top+a.height/2-22)+'px';document.body.appendChild(f);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${t.left-a.left-a.width/2+30}px,${t.top-a.top-a.height/2+28}px) scale(.7)`}));
   setTimeout(()=>{f.remove();const s=document.querySelector('#cnt span');if(s)s.textContent=earned},720)}
-function finish(){mode='end';clearTimeout(idleT);if(demo){endDemo();app.innerHTML=bar()+`<div class="stage"><div class="big px">Demo</div><div class="row"><button class="btn" id="hm" aria-label="Start">${icons.homei}</button></div></div>`;wireLock();app.querySelector('#hm').onclick=home;yay();return}S.dias+=earned;if(theme==='test'){const n=Q.length,ok=Q.filter(x=>x.ok).length;(S.tests=S.tests||[]).push({d:Date.now(),n,ok})}else S.sessions++;save();
+function finish(){mode='end';clearTimeout(idleT);if(demo){endDemo();app.innerHTML=bar()+`<div class="stage"><div class="big px">Demo</div><div class="row"><button class="btn" id="hm" aria-label="Start">${icons.homei}</button></div></div>`;wireLock();app.querySelector('#hm').onclick=home;yay();return}S.dias+=earned;if(theme==='story'&&curStory){S.story=S.story||{};S.story[curStory.id]=Date.now()}else if(theme==='test'){const n=Q.length,ok=Q.filter(x=>x.ok).length;(S.tests=S.tests||[]).push({d:Date.now(),n,ok})}else if(theme!=='story')S.sessions++;save();
   const nd=Math.min(18,S.dias);
   app.innerHTML=bar().replace(/<span>\d+<\/span>/,`<span>${S.dias}</span>`)+`<div class="stage"><div class="big px">+${earned}</div>
    <svg class="chest" viewBox="0 -2 20 18" shape-rendering="crispEdges"><rect x="1" y="4" width="18" height="12" fill="#5e3a1a"/><rect x="2" y="5" width="16" height="10" fill="#9a6533"/>
@@ -382,7 +438,7 @@ function finish(){mode='end';clearTimeout(idleT);if(demo){endDemo();app.innerHTM
    <rect x="1" y="8" width="18" height="1" fill="#5e3a1a"/><rect x="9" y="7" width="2" height="3" fill="#ffd23f"/></svg>
    <div class="row"><button class="btn" id="again" aria-label="Nochmal">${icons.again}</button><button class="btn" id="hm" aria-label="Start">${icons.homei}</button></div></div>`;
   wireLock();yay();setTimeout(()=>sayKey(earned>=8?'super_great_job':'great_job'),300);setTimeout(()=>{if(mode==='end')showHand(app.querySelector('#again'))},2500);
-  app.querySelector('#again').onclick=()=>start(theme==='test'?null:theme);app.querySelector('#hm').onclick=home}
+  app.querySelector('#again').onclick=()=>start(theme==='test'||theme==='story'?null:theme);app.querySelector('#hm').onclick=home}
 
 /* ---------- parent panel ---------- */
 function wireLock(){const l=document.getElementById('lock');if(!l)return;let t=0;
@@ -402,7 +458,7 @@ async function parent(){const now=Date.now(),all=Object.keys(WORDS),st=all.map(w
      const sp=S.spk&&S.spk[w];return `<div class="w"${tip}>${pic(w)}<span>${w}${sp?` <b class="sp">${sp.res==='ok'?'spricht':'übt Sprechen'}</b>`:''}</span><i class="st-${k}">${l}</i></div>`}).join('')}</div>`).join('')}
    <h3>Übungen ausprobieren</h3>
    <p class="note">Startet jede Übung sofort mit Beispielwörtern. Leos Fortschritt und Diamanten bleiben unverändert.</p>
-   <div class="set"><button class="pbtn" data-demo="intro">Wort einführen</button><button class="pbtn" data-demo="quiz">Hören &amp; Antippen</button><button class="pbtn" data-demo="yn">Ja oder nein?</button><button class="pbtn" data-demo="rep">Nachsprechen</button><button class="pbtn" data-demo="test">Lernstandstest</button></div>
+   <div class="set"><button class="pbtn" data-demo="intro">Wort einführen</button><button class="pbtn" data-demo="quiz">Hören &amp; Antippen</button><button class="pbtn" data-demo="yn">Ja oder nein?</button><button class="pbtn" data-demo="rep">Nachsprechen</button><button class="pbtn" data-demo="test">Lernstandstest</button><button class="pbtn" data-demo="tpr">Befehle</button><button class="pbtn" data-demo="pair">Laut-Detektiv</button><button class="pbtn" data-demo="qa">Frage &amp; Antwort</button><button class="pbtn" data-demo="story">Geschichte</button></div>
    <h3>Sprechen</h3>
    <p class="note">Sprech-Check: Leo sieht ein Bild und sagt das Wort. Du entscheidest, ob es verständlich war. Einmal pro Woche reicht. Bisher verständlich gesagt: ${Object.values(S.spk||{}).filter(x=>x.res==='ok').length} Wörter.</p>
    <div class="set"><button class="pbtn dark" id="sc" ${seenWords().length<3?'disabled':''}>Sprech-Check starten (5 Wörter)</button></div>
