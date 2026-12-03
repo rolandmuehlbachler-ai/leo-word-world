@@ -59,6 +59,24 @@ body{margin:0;background:linear-gradient(var(--sky) 0%,var(--sky2) 78%);color:va
 .hand{position:absolute;width:clamp(80px,13vh,124px);left:calc(50% - clamp(10px,1.6vh,16px));top:52%;pointer-events:none;z-index:3;animation:tap .9s ease-in-out infinite;filter:drop-shadow(3px 3px 0 #0003)}
 .hand svg{width:100%;height:100%}
 .grid.nudge .card{animation:wob .5s}
+.choice{display:flex;gap:clamp(16px,4vw,40px);justify-content:center}
+.choice .btn{width:clamp(110px,17vh,150px);height:clamp(110px,17vh,150px);padding:18px;display:grid;place-items:center;position:relative}
+.choice .btn svg{width:100%;height:100%}
+.choice .yes{background:#8fe08f;box-shadow:inset -7px -7px 0 #4fae4f,inset 7px 7px 0 #c9f7c9}
+.choice .no{background:#ffb38a;box-shadow:inset -7px -7px 0 #e07a45,inset 7px 7px 0 #ffd9c2}
+.choice .btn.wrong{opacity:.35;pointer-events:none}
+.choice .btn.right{animation:hop .45s}
+.choice .mic{width:clamp(120px,18vh,160px);height:clamp(120px,18vh,160px);background:#ff7a7a;box-shadow:inset -8px -8px 0 #d94848,inset 8px 8px 0 #ffc2c2;display:grid;place-items:center;position:relative;overflow:hidden}
+.choice .mic svg{width:55%;height:55%;position:relative;z-index:1}
+.mic i{position:absolute;left:0;bottom:0;width:100%;height:0;background:#ffd23f}
+.mic.rec i{height:100%;transition:height var(--rt,2.2s) linear}
+.mic.rec{animation:pulse .5s ease-in-out infinite alternate}
+.mic.off{opacity:.5;pointer-events:none}
+.card.picked{background:#fff3c2}
+.mini{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chk{display:flex;flex-direction:column;align-items:center;gap:12px}
+.chk .pic{width:min(60vw,260px);aspect-ratio:1;background:var(--card);border:4px solid var(--ink);padding:24px}
+.w b.sp{font-size:12px;color:#2e7d32}
 .card.hint{animation:glow 1s ease-in-out infinite alternate}
 .home{align-items:center}
 .title{font-size:clamp(34px,6vh,54px);line-height:1.05;letter-spacing:-.01em;color:#fff;text-shadow:4px 4px 0 var(--ink);text-align:center;margin:0}
@@ -218,17 +236,24 @@ async function flush(){if(!dbRef)return;if(saving){again=true;return}saving=true
 
 /* ---------- audio ---------- */
 let voices=[],tts=null,ac=null;const BUF={};
-const CLIPS=Object.keys(WORDS).concat(['great_job','super_great_job','yes','hello_leo']);
+const CLIPS=Object.keys(WORDS).concat(Object.keys(WORDS).map(w=>'s_'+w),['great_job','super_great_job','yes','hello_leo']);
 function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}return ac}
 async function loadClips(){const c=actx();if(!c)return;await Promise.all(CLIPS.map(async k=>{try{const r=await fetch('a2/'+k+'.mp3');if(!r.ok)return;const ab=await r.arrayBuffer();BUF[k]=await new Promise((ok,no)=>c.decodeAudioData(ab,ok,no))}catch(e){}}))}
 let clipsP=null;function unlock(){actx();if(!clipsP)clipsP=loadClips()}
 addEventListener('pointerdown',unlock,{capture:true});
 let curSrc=null;
-function playClip(k,cb){const b=BUF[k],c=ac;if(!b||!c)return false;try{if(curSrc)try{curSrc.onended=null;curSrc.stop()}catch(e){}const sN=c.createBufferSource();sN.buffer=b;sN.connect(c.destination);sN.onended=()=>{if(curSrc===sN)curSrc=null;cb&&cb()};curSrc=sN;sN.start();return true}catch(e){return false}}
+function playClip(k,cb,gain){const b=typeof k==='string'?BUF[k]:k,c=ac;if(!b||!c)return false;try{if(curSrc)try{curSrc.onended=null;curSrc.stop()}catch(e){}const sN=c.createBufferSource();sN.buffer=b;let out=c.destination;if(gain){const g=c.createGain();g.gain.value=gain;g.connect(c.destination);out=g}sN.connect(out);sN.onended=()=>{if(curSrc===sN)curSrc=null;cb&&cb()};curSrc=sN;sN.start();return true}catch(e){return false}}
 function sayKey(k,times,cb){times=times||1;const sp=document.querySelector('.speak');sp&&sp.classList.add('talk');
   const done=()=>{sp&&sp.classList.remove('talk');cb&&cb()};
-  const go=n=>{if(!playClip(k,()=>n>1?setTimeout(()=>go(n-1),450):done())){const txt=(k.replace(/_/g,' ')+'. ').repeat(n);say(txt,done)}};
+  const go=n=>{if(!playClip(k,()=>n>1?setTimeout(()=>go(n-1),450):done())){const txt=(sentText(k)+'. ').repeat(n);say(txt,done)}};
   if(BUF[k]||!clipsP)go(times);else Promise.race([clipsP,new Promise(r=>setTimeout(r,1500))]).then(()=>go(times))}
+function sentText(k){return k.startsWith('s_')?'This is '+k.slice(2):k.replace(/_/g,' ')}
+let micStream=null;
+async function getMic(){if(micStream&&micStream.active)return micStream;micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return micStream}
+function record(ms){return new Promise(async(ok,no)=>{try{const st=await getMic();const mt=['audio/mp4','audio/webm','audio/ogg'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  const r=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  r.onstop=async()=>{try{const ab=await new Blob(ch,{type:r.mimeType||mt}).arrayBuffer();ok(await new Promise((a,b)=>actx().decodeAudioData(ab,a,b)))}catch(e){no(e)}};
+  r.start();setTimeout(()=>{try{r.stop()}catch(e){no(e)}},ms)}catch(e){no(e)}})}
 function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){}}
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){}})();
@@ -256,6 +281,9 @@ const app=document.getElementById('app');let mode='home',Q=[],qi=0,cur=null,earn
 const icons={play:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M3 1h1v1h1v1h1v1h1v2H6v1H5v1H4v1H3z" fill="#fff"/></svg>',
  speak:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M1 4h2V3h1V2h1v6H4V7H3V6H1z" fill="#222831"/><path d="M6 4h1v2H6zM7 2h1v1H7zM8 3h1v4H8zM7 7h1v1H7z" fill="#222831"/></svg>',
  again:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M3 1h4v1h1v1h1v4H8v1H7v1H3V8H2V7h2v1h2V7h1V3H6V2H4v1H3v1h2v2H1V2h2z" fill="#222831"/></svg>',
+ up:px(["....kk....","...kwk....","...kwk....","..kwwk....","kkkwwkkkk.","kwkwwwwwwk","kwkwwwwwk.","kwkwwwwwwk","kwkwwwwwk.","kkkkkkkkk."]),
+ down:px(["kkkkkkkkk.","kwkwwwwwk.","kwkwwwwwwk","kwkwwwwwk.","kwkwwwwwwk","kkkwwkkkk.","..kwwk....","...kwk....","...kwk....","....kk...."]),
+ mic:px(["...kkkk...","...kwwk...","...kwwk...","...kwwk...",".k.kwwk.k.",".k.kkkk.k.","..k....k..","...kkkk...","....kk....","..kkkkkk.."]),
  homei:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M4 1h2v1h1v1h1v1h1v1H8v4H6V6H4v3H2V5H1V4h1V3h1V2h1z" fill="#222831"/></svg>'};
 function bar(){const n=Q.filter(x=>x.t!=='intro').length,d=Q.slice(0,qi).filter(x=>x.t!=='intro').length;
   return `<div class="bar"><div class="count px" id="cnt">${DIA()}<span>${mode==='home'?S.dias:earned}</span></div><div class="dots">${mode==='play'?Array.from({length:n},(_, i)=>`<i class="${i<d?'on':i===d?'now':''}"></i>`).join(''):''}</div><div class="lock" id="lock" aria-label="Eltern: gedrückt halten">Eltern<b></b></div></div>`}
@@ -272,15 +300,18 @@ function buildQueue(th){const now=Date.now(),cards=S.cards,inT=w=>!th||WORDS[w].
   const q=[];rev.forEach(w=>q.push({t:'quiz',w}));
   news.forEach((w,i)=>{const at=Math.min(q.length,i*3);q.splice(at,0,{t:'intro',w});q.splice(Math.min(q.length,at+3),0,{t:'quiz',w})});
   if(!q.length)THEMES[0].words.slice(0,3).forEach(w=>q.push({t:'intro',w},{t:'quiz',w}));
+  let k=0;q.forEach(it=>{if(it.t==='quiz'&&rev.includes(it.w)&&(cards[it.w].reps||0)>=2&&(k++%3===1))it.t='yn'});
+  if(S.set.speak&&navigator.mediaDevices){const cand=rev.filter(w=>(cards[w].reps||0)>=2);if(cand.length)q.splice(Math.max(1,q.length-1),0,{t:'rep',w:cand[Math.floor(Math.random()*cand.length)]})}
   return q}
-function start(th){unlock();clearTimeout(idleT);theme=th;Q=buildQueue(th);qi=0;earned=0;graded=new Set();mode='play';tone([[1,.01]]);next()}
+function testQueue(){const seen=Object.keys(S.cards).filter(w=>WORDS[w]&&(S.cards[w].S||S.cards[w].seen));return shuffle(seen).slice(0,20).map(w=>({t:'test',w}))}
+function start(th){unlock();clearTimeout(idleT);theme=th;Q=th==='test'?testQueue():buildQueue(th);qi=0;earned=0;graded=new Set();mode='play';tone([[1,.01]]);next()}
 function next(){if(qi>=Q.length)return finish();cur=Q[qi];cur.t0=0;cur.miss=0;render()}
 function options(w,n){const t=WORDS[w].theme,pool=THEMES.find(x=>x.id===t).words.filter(x=>x!==w);
   const known=pool.filter(x=>S.cards[x]&&S.cards[x].S),rest=pool.filter(x=>!known.includes(x));shuffle(known);shuffle(rest);
   const o=[w,...known.concat(rest).slice(0,n-1)];return shuffle(o)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function render(){const w=cur.w,c=S.cards[w]||{};let opts;
-  if(cur.t==='intro')opts=[w];else{const n=!c.reps?2:c.reps<3?3:4;opts=options(w,n)}
+function render(){if(cur.t==='yn')return renderYN();if(cur.t==='rep')return renderRep();cur.say=cur.say||cur.w;const w=cur.w,c=S.cards[w]||{};let opts;
+  if(cur.t==='intro')opts=[w];else{const n=cur.t==='test'?4:!c.reps?2:c.reps<3?3:4;opts=options(w,n)}
   cur.opts=opts;
   app.innerHTML=bar()+`<div class="stage"><button class="btn speak" id="sp" aria-label="Nochmal hören">${icons.speak}</button>
    <div class="grid ${opts.length===1?'one':opts.length===2?'two':''}">${opts.map(o=>`<button class="btn card" data-w="${o}" aria-label="${o}">${pic(o)}<span class="lbl px">${o}</span></button>`).join('')}</div></div>`;
@@ -292,12 +323,38 @@ function bump(){idleN=0;idle(cur&&cur.w)}
 function idle(w){clearTimeout(idleT);if(mode!=='play'||!cur||cur.done)return;
   idleT=setTimeout(()=>{if(mode!=='play'||!cur||cur.w!==w||cur.done)return;idleN++;
     if(cur.t==='intro'&&idleN>=2){cur.done=true;qi++;next();return}
-    sayKey(w);const g=app.querySelector('.grid');if(g){g.classList.remove('nudge');void g.offsetWidth;g.classList.add('nudge')}
-    if(cur.t==='intro')showHand(app.querySelector('.card'));idle(w)},idleN?6000:7000)}
+    sayKey(cur.say||w);const g=app.querySelector('.grid,.choice');if(g){g.classList.remove('nudge');void g.offsetWidth;g.classList.add('nudge')}
+    if(cur.t==='intro')showHand(app.querySelector('.card'));if(cur.t==='rep')showHand(app.querySelector('.mic'));idle(w)},idleN?6000:7000)}
+function stageHead(){return bar()+`<div class="stage"><button class="btn speak" id="sp" aria-label="Nochmal hören">${icons.speak}</button>`}
+function renderYN(){const w=cur.w,t=WORDS[w].theme;if(!cur.pic){const others=THEMES.find(x=>x.id===t).words.filter(x=>x!==w&&S.cards[x]&&S.cards[x].S);cur.pic=Math.random()<.5||!others.length?w:others[Math.floor(Math.random()*others.length)]}
+  cur.say='s_'+w;const match=cur.pic===w;
+  app.innerHTML=stageHead()+`<div class="grid one"><div class="btn card" style="pointer-events:none">${pic(cur.pic)}</div></div>
+   <div class="choice"><button class="btn yes" data-a="1" aria-label="Ja">${icons.up}</button><button class="btn no" data-a="0" aria-label="Nein">${icons.down}</button></div></div>`;
+  wireLock();app.querySelector('#sp').onclick=()=>{bump();sayKey(cur.say)};
+  app.querySelectorAll('.choice .btn').forEach(b=>b.onclick=()=>{if(cur.done)return;bump();const right=(b.dataset.a==='1')===match;
+    if(right){cur.done=true;b.classList.add('right');yay();earned++;flyDia(b);clearTimeout(idleT);
+      if(match&&!graded.has(w)){graded.add(w);const c=S.cards[w]=S.cards[w]||{};grade(c,cur.miss?1:(Date.now()-cur.t0<9000?3:2),Date.now());save()}
+      setTimeout(()=>sayKey(match?'yes':'s_'+cur.pic),250);setTimeout(()=>{qi++;next()},match?1600:2600)}
+    else{cur.miss++;b.classList.add('wrong');boop();setTimeout(()=>sayKey(cur.say),350)}});
+  setTimeout(()=>{sayKey(cur.say);cur.t0=Date.now()},250);idle(w)}
+function renderRep(){const w=cur.w;cur.say=w;
+  app.innerHTML=stageHead()+`<div class="grid one"><div class="btn card" style="pointer-events:none">${pic(w)}</div></div>
+   <div class="choice"><button class="btn mic" id="mic" aria-label="Nachsprechen"><i></i>${icons.mic}</button></div></div>`;
+  wireLock();app.querySelector('#sp').onclick=()=>{bump();sayKey(w)};
+  const m=app.querySelector('#mic');
+  m.onclick=async()=>{if(cur.done)return;cur.done=true;clearTimeout(idleT);m.querySelectorAll('.hand').forEach(h=>h.remove());
+    const ms=2200;m.style.setProperty('--rt',ms/1000+'s');m.classList.add('rec');
+    let buf=null;try{buf=await record(ms)}catch(e){}
+    m.classList.remove('rec');m.classList.add('off');
+    const end=()=>{yay();earned++;flyDia(m);setTimeout(()=>{qi++;next()},1300)};
+    if(!buf){end();return}
+    sayKey(w,1,()=>setTimeout(()=>{if(!playClip(buf,()=>setTimeout(end,300),2.2))end()},350))};
+  setTimeout(()=>{sayKey(w,2,()=>{if(cur&&cur.w===w&&!cur.done)showHand(m)});cur.t0=Date.now()},250);idle(w)}
 const HAND=["...kk.....","..kwwk....","..kwwk....","..kwwkkkk.","kkkwwkwwkk","kwwwwwwwwk","kwwwwwwwwk",".kwwwwwwk.","..kwwwwk..","..kkkkkk.."];
 function showHand(el){if(!el||el.querySelector('.hand'))return;const h=document.createElement('div');h.className='hand';h.innerHTML=px(HAND);el.appendChild(h)}
 function sayText(w){return SPOKEN[w]||w}
 function answer(b){const w=cur.w,pick=b.dataset.w;if(cur.done)return;bump();b.querySelectorAll('.hand').forEach(h=>h.remove());
+  if(cur.t==='test'){cur.done=true;cur.ok=pick===w;b.classList.add('picked');tone([[740,.08],[990,.12]]);earned++;flyDia(b);clearTimeout(idleT);setTimeout(()=>{qi++;next()},900);return}
   if(pick===w){cur.done=true;b.classList.add('right');yay();earned++;flyDia(b);
     if(cur.t==='quiz'&&!graded.has(w)){graded.add(w);const g=cur.miss?1:(Date.now()-cur.t0<8000?3:2);const c=S.cards[w]=S.cards[w]||{};grade(c,g,Date.now());
       if(g===1){const back=Math.min(Q.length,qi+3);Q.splice(back,0,{t:'quiz',w})}save()}
@@ -309,7 +366,7 @@ function flyDia(from){const f=document.createElement('div');f.className='fly';f.
   f.style.left=(a.left+a.width/2-22)+'px';f.style.top=(a.top+a.height/2-22)+'px';document.body.appendChild(f);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${t.left-a.left-a.width/2+30}px,${t.top-a.top-a.height/2+28}px) scale(.7)`}));
   setTimeout(()=>{f.remove();const s=document.querySelector('#cnt span');if(s)s.textContent=earned},720)}
-function finish(){mode='end';clearTimeout(idleT);S.dias+=earned;S.sessions++;save();
+function finish(){mode='end';clearTimeout(idleT);S.dias+=earned;if(theme==='test'){const n=Q.length,ok=Q.filter(x=>x.ok).length;(S.tests=S.tests||[]).push({d:Date.now(),n,ok})}else S.sessions++;save();
   const nd=Math.min(18,S.dias);
   app.innerHTML=bar().replace(/<span>\d+<\/span>/,`<span>${S.dias}</span>`)+`<div class="stage"><div class="big px">+${earned}</div>
    <svg class="chest" viewBox="0 -2 20 18" shape-rendering="crispEdges"><rect x="1" y="4" width="18" height="12" fill="#5e3a1a"/><rect x="2" y="5" width="16" height="10" fill="#9a6533"/>
@@ -317,7 +374,7 @@ function finish(){mode='end';clearTimeout(idleT);S.dias+=earned;S.sessions++;sav
    <rect x="1" y="8" width="18" height="1" fill="#5e3a1a"/><rect x="9" y="7" width="2" height="3" fill="#ffd23f"/></svg>
    <div class="row"><button class="btn" id="again" aria-label="Nochmal">${icons.again}</button><button class="btn" id="hm" aria-label="Start">${icons.homei}</button></div></div>`;
   wireLock();yay();setTimeout(()=>sayKey(earned>=8?'super_great_job':'great_job'),300);setTimeout(()=>{if(mode==='end')showHand(app.querySelector('#again'))},2500);
-  app.querySelector('#again').onclick=()=>start(theme);app.querySelector('#hm').onclick=home}
+  app.querySelector('#again').onclick=()=>start(theme==='test'?null:theme);app.querySelector('#hm').onclick=home}
 
 /* ---------- parent panel ---------- */
 function wireLock(){const l=document.getElementById('lock');if(!l)return;let t=0;
@@ -334,7 +391,16 @@ async function parent(){const now=Date.now(),all=Object.keys(WORDS),st=all.map(w
    <div class="sum"><div><b>${cnt('sure')}</b>sitzen (≥ 7 Tage)</div><div><b>${cnt('learn')}</b>werden geübt</div><div><b>${cnt('due')}</b>heute fällig</div><div><b>${cnt('new')}</b>noch neu</div></div>
    <p class="note">„Sitzt“ heißt: Der Planer schätzt, dass Leo das Wort noch mindestens eine Woche sicher erkennt. Bis morgen fällig: ${dueTom} Wörter. Pro Runde kommen 1–3 neue Wörter dazu, je nachdem wie viel zu wiederholen ist.</p>
    ${THEMES.map(t=>`<h3>${t.de}</h3><div class="words">${t.words.map(w=>{const [k,l]=status(w,now),c=S.cards[w];const tip=c&&c.S?` title="nächste Wiederholung ${fmtDue(c.due)} · richtig ${c.ok||0}, falsch ${c.miss||0}"`:'';
-     return `<div class="w"${tip}>${pic(w)}<span>${w}</span><i class="st-${k}">${l}</i></div>`}).join('')}</div>`).join('')}
+     const sp=S.spk&&S.spk[w];return `<div class="w"${tip}>${pic(w)}<span>${w}${sp?` <b class="sp">${sp.res==='ok'?'spricht':'übt Sprechen'}</b>`:''}</span><i class="st-${k}">${l}</i></div>`}).join('')}</div>`).join('')}
+   <h3>Sprechen</h3>
+   <p class="note">Sprech-Check: Leo sieht ein Bild und sagt das Wort. Du entscheidest, ob es verständlich war. Einmal pro Woche reicht. Bisher verständlich gesagt: ${Object.values(S.spk||{}).filter(x=>x.res==='ok').length} Wörter.</p>
+   <div class="set"><button class="pbtn dark" id="sc" ${seenWords().length<3?'disabled':''}>Sprech-Check starten (5 Wörter)</button></div>
+   <div class="set"><label><input type="checkbox" id="spk" ${S.set.speak?'checked':''}> Übung „Nachsprechen“ in den Runden (braucht das Mikrofon)</label><span class="note" id="spkm"></span></div>
+   <p class="note">Bei „Nachsprechen“ hört Leo das Wort, spricht es nach und hört danach das Vorbild und seine eigene Stimme direkt hintereinander. Es gibt bewusst keine automatische Bewertung, weil Spracherkennung bei Kinderstimmen unzuverlässig ist. Die Aufnahmen werden nicht gespeichert.</p>
+   <h3>Lernstandstest</h3>
+   <p class="note">20 zufällige bekannte Wörter ohne Hilfen. Der Test ändert die Wiederholungsplanung nicht. Empfehlung: alle 4 Wochen.</p>
+   <div class="set"><button class="pbtn dark" id="lt" ${seenWords().length<8?'disabled':''}>Test starten</button>${seenWords().length<8?'<span class="note">ab 8 gelernten Wörtern</span>':''}</div>
+   ${(S.tests||[]).length?`<div class="mini">${S.tests.slice(-6).map(t=>`<span class="w"><span>${new Date(t.d).toLocaleDateString('de-AT',{day:'numeric',month:'short'})}: ${t.ok}/${t.n} (${Math.round(t.ok/t.n*100)} %)</span></span>`).join('')}</div>`:''}
    <h3>Stimme</h3><div class="set"><select id="vs" aria-label="Stimme">${voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}" ${pickVoice()===v?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option>'+(tts?'Claude-Stimme':'Keine englische Stimme gefunden')+'</option>'}</select>
    <label>Tempo <input type="range" id="rt" min="0.6" max="1.1" step="0.05" value="${S.set.rate}"></label><button class="pbtn" id="tv">Test Systemstimme</button><button class="pbtn" id="tc">Test Aufnahme</button></div>
    <p class="note">Die Wörter sind fertig aufgenommene Sprachdateien (künstliche Stimme „Piper“, jede Datei automatisch per Spracherkennung geprüft). Die Systemstimme springt nur ein, wenn eine Datei fehlt, z. B. für neu hinzugefügte Wörter. Auf dem iPad klingen die „Erweiterten“ Stimmen deutlich besser: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch.</p>
@@ -346,11 +412,23 @@ async function parent(){const now=Date.now(),all=Object.keys(WORDS),st=all.map(w
   p.querySelector('#vs').onchange=e=>{S.set.voice=e.target.value;save()};
   p.querySelector('#rt').onchange=e=>{S.set.rate=+e.target.value;save()};
   p.querySelector('#tv').onclick=()=>say('Hello Leo! dog.');p.querySelector('#tc').onclick=()=>{unlock();sayKey('hello_leo')};
+  p.querySelector('#lt').onclick=()=>{p.remove();start('test')};
+  p.querySelector('#sc').onclick=()=>{p.remove();speakCheck()};
+  p.querySelector('#spk').onchange=async e=>{const m=p.querySelector('#spkm');if(e.target.checked){try{unlock();await getMic();S.set.speak=true;m.textContent=' Mikrofon erlaubt.'}catch(err){e.target.checked=false;S.set.speak=false;m.textContent=' Mikrofon nicht verfügbar. In der Claude-Ansicht ist es gesperrt, in der eigenen App-Version (GitHub) funktioniert es.'}}else S.set.speak=false;save()};
   p.querySelector('#rs').onclick=()=>{const q=p.querySelector('#rsq');q.innerHTML='Wirklich alles löschen? <button class="pbtn red" id="rs2">Ja, löschen</button>';
-    q.querySelector('#rs2').onclick=()=>{S.cards={};S.dias=0;S.sessions=0;save();p.remove();home()}};
+    q.querySelector('#rs2').onclick=()=>{S.cards={};S.dias=0;S.sessions=0;S.tests=[];S.spk={};save();p.remove();home()}};
   try{const d=await window.claude?.use?.('desktop');const st=d&&await d.install.state();const box=p.querySelector('#inst');
     if(box&&(st==='available'||st==='installed')){box.innerHTML=`<h3>Als App</h3><button class="pbtn dark" id="ia">${st==='installed'?'App öffnen':'Als Desktop-App installieren'}</button>`;
       box.querySelector('#ia').onclick=()=>d.install[st==='installed'&&d.install.open?'open':'request']().catch(()=>{})}}catch(e){}}
+function seenWords(){return Object.keys(S.cards).filter(w=>WORDS[w]&&(S.cards[w].S||S.cards[w].seen))}
+function speakCheck(){unlock();const list=seenWords().sort((a,b)=>((S.spk||{})[a]?.last||0)-((S.spk||{})[b]?.last||0)).slice(0,5);let i=0,okN=0;
+  const p=document.createElement('div');p.className='panel';document.body.appendChild(p);
+  const show=()=>{if(i>=list.length){p.innerHTML=`<div class="sheet"><h2>Sprech-Check fertig</h2><p>${okN} von ${list.length} Wörtern verständlich gesagt.</p><div class="set"><button class="pbtn dark" id="cx">Schließen</button></div></div>`;p.querySelector('#cx').onclick=()=>{p.remove();home()};return}
+    const w=list[i];p.innerHTML=`<div class="sheet chk"><p class="note">Wort ${i+1} von ${list.length}. Zeig Leo das Bild und frag: „What's this?“ Gesuchtes Wort: <b>${w}</b></p><div class="pic">${pic(w)}</div>
+     <div class="set"><button class="pbtn dark" data-r="ok">Verstanden</button><button class="pbtn" data-r="no">Noch nicht</button><button class="pbtn" id="vp">Vorsprechen</button></div><button class="pbtn" id="cx">Abbrechen</button></div>`;
+    p.querySelector('#vp').onclick=()=>sayKey(w);p.querySelector('#cx').onclick=()=>{p.remove();home()};
+    p.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;S.spk=S.spk||{};const x=S.spk[w]=S.spk[w]||{ok:0,no:0};x[r]++;x.res=r;x.last=Date.now();if(r==='ok'){okN++;yay()}else sayKey(w);save();i++;setTimeout(show,r==='ok'?300:1200)})};
+  show()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 drawWorld();home();
