@@ -91,6 +91,8 @@ body{margin:0;background:linear-gradient(var(--sky) 0%,var(--sky2) 78%);color:va
 .row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .row .btn{width:96px;height:96px;display:grid;place-items:center}
 .row .btn svg{width:55%;height:55%}
+.row .play,.row #story{width:clamp(130px,22vh,200px);height:clamp(130px,22vh,200px)}
+.row #story svg{width:80%;height:80%}
 .fly{position:fixed;width:44px;height:44px;pointer-events:none;z-index:9;transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .7s}
 .panel{position:fixed;inset:0;background:#0d1520cc;z-index:20;display:flex;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));user-select:text;-webkit-user-select:text}
 .sheet{background:#fff;color:#1b2430;width:min(100%,820px);height:max-content;padding:22px clamp(16px,3vw,32px) 28px;border:4px solid var(--ink)}
@@ -323,7 +325,7 @@ const icons={play:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d
  homei:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M4 1h2v1h1v1h1v1h1v1H8v4H6V6H4v3H2V5H1V4h1V3h1V2h1z" fill="#222831"/></svg>'};
 function bar(){const n=Q.filter(x=>x.t!=='intro').length,d=Q.slice(0,qi).filter(x=>x.t!=='intro').length;
   return `<div class="bar"><div class="count px" id="cnt">${DIA()}<span>${mode==='home'?S.dias:earned}</span></div><div class="dots">${mode==='play'?Array.from({length:n},(_, i)=>`<i class="${i<d?'on':i===d?'now':''}"></i>`).join(''):''}</div><div class="lock" id="lock" aria-label="Eltern: gedrückt halten">Eltern<b></b></div></div>`}
-function home(){endDemo();mode='home';clearTimeout(idleT);app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1><div class="row" style="align-items:center"><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button>${nextStory()?`<button class="btn" id="story" aria-label="Geschichte" style="width:clamp(96px,15vh,130px);height:clamp(96px,15vh,130px);padding:14px;background:var(--card)">${px(ART.book)}</button>`:''}</div>
+function home(){endDemo();mode='home';clearTimeout(idleT);app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1><div class="row" style="align-items:center"><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button>${nextStory()?`<button class="btn" id="story" aria-label="Geschichte" style="background:var(--card)">${px(ART.book)}</button>`:''}</div>
   <div class="themes">${THEMES.map(t=>`<button class="btn" data-t="${t.id}" aria-label="${t.de}">${pic(t.icon)}</button>`).join('')}</div></div>`;
   app.querySelector('#go').onclick=()=>start(null);const sb=app.querySelector('#story');if(sb)sb.onclick=()=>start('story');if(!S.sessions)showHand(app.querySelector('#go'));app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(b.dataset.t));wireLock()}
 function buildQueue(th){const now=Date.now(),cards=S.cards,inT=w=>!th||WORDS[w].theme===th;
