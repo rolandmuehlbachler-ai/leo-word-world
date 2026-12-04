@@ -288,7 +288,7 @@ async function flush(){if(!dbRef)return;if(saving){again=true;return}saving=true
 
 /* ---------- audio ---------- */
 let voices=[],tts=null,ac=null;const BUF={};
-const CLIPS=Object.keys(WORDS).concat(Object.keys(WORDS).map(w=>'s_'+w),['great_job','super_great_job','yes','hello_leo','what_is_this'],TPR_C.flatMap(c=>TPR_O.map(o=>'t_'+c+'_'+o)),STORIES.flatMap(st=>st.pages.map(p=>p[0]).concat(st.qs.map(q=>q[0]))));
+const CLIPS=Object.keys(WORDS).concat(Object.keys(WORDS).map(w=>'s_'+w),['great_job','yes','hello_leo','what_is_this'],TPR_C.flatMap(c=>TPR_O.map(o=>'t_'+c+'_'+o)),STORIES.flatMap(st=>st.pages.map(p=>p[0]).concat(st.qs.map(q=>q[0]))));
 function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}return ac}
 async function loadClips(){const c=actx();if(!c)return;await Promise.all(CLIPS.map(async k=>{try{const r=await fetch('a2/'+k+'.mp3');if(!r.ok)return;const ab=await r.arrayBuffer();BUF[k]=await new Promise((ok,no)=>c.decodeAudioData(ab,ok,no))}catch(e){}}))}
 let clipsP=null;function unlock(){actx();if(!clipsP)clipsP=loadClips()}
@@ -468,7 +468,7 @@ function finish(){mode='end';clearTimeout(idleT);if(demo){endDemo();app.innerHTM
    ${Array.from({length:nd},(_, i)=>`<rect x="${2.6+(i%6)*2.5+(Math.floor(i/6)%2)*1.2}" y="${2.4-Math.floor(i/6)*1.5}" width="1.5" height="1.5" fill="${i%2?'#5ee6e6':'#1a9c9c'}"/>`).join('')}
    <rect x="1" y="8" width="18" height="1" fill="#5e3a1a"/><rect x="9" y="7" width="2" height="3" fill="#ffd23f"/></svg>
    <div class="row"><button class="btn" id="again" aria-label="Nochmal">${icons.again}</button><button class="btn" id="hm" aria-label="Start">${icons.homei}</button></div></div>`;
-  wireLock();yay();setTimeout(()=>sayKey(earned>=8?'super_great_job':'great_job'),300);setTimeout(()=>{if(mode==='end')showHand(app.querySelector('#again'))},2500);
+  wireLock();yay();setTimeout(()=>sayKey('great_job'),300);setTimeout(()=>{if(mode==='end')showHand(app.querySelector('#again'))},2500);
   app.querySelector('#again').onclick=()=>start(theme==='test'||theme==='story'?null:theme);app.querySelector('#hm').onclick=home}
 
 /* ---------- parent panel ---------- */
