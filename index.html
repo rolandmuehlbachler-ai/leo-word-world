@@ -230,11 +230,14 @@ function pic(id){
   const ni=NUMS.indexOf(id);if(ni>=0)return numPic(ni+1);
   if(HL[id]){const[x,y,w,h]=HL[id];return px(FACE,null,`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#ffd23f" stroke-width=".45"/><rect x="${x-.22}" y="${y-.22}" width="${w+.44}" height="${h+.44}" fill="none" stroke="#222831" stroke-width=".12"/>`)}
   return px(ART[id])}
-function numPic(n){const per=n<=4?n:n<=6?3:n<=8?4:5,rowsN=Math.ceil(n/per),cell=10/Math.max(per,rowsN);let g='';
+const DIG={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001111'};
+function numPic(n){const per=n<=4?n:n<=6?3:n<=8?4:5,rowsN=Math.ceil(n/per),top=4.8,cell=Math.min(10/per,(10-top)/rowsN);let g='';
+  const ds=String(n).split(''),u=.8,gw=3*u,gap=u,tw=ds.length*gw+(ds.length-1)*gap,dx=(10-tw)/2;
+  ds.forEach((d,k)=>{const m=DIG[d];for(let i=0;i<15;i++)if(m[i]==='1')g+=`<rect x="${dx+k*(gw+gap)+(i%3)*u}" y="${Math.floor(i/3)*u}" width="${u+.02}" height="${u+.02}" fill="#222831"/>`});
   const tile=ART.grass;for(let i=0;i<n;i++){const r=Math.floor(i/per),c=i%per,inRow=Math.min(per,n-r*per);
-    const ox=(10-inRow*cell)/2+c*cell,oy=(10-rowsN*cell)/2+r*cell;
+    const ox=(10-inRow*cell)/2+c*cell,oy=top+(10-top-rowsN*cell)/2+r*cell;
     g+=`<svg x="${ox+cell*.06}" y="${oy+cell*.06}" width="${cell*.88}" height="${cell*.88}" viewBox="0 0 10 10" shape-rendering="crispEdges">${px(tile).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`}
-  return `<svg viewBox="-.5 -.5 11 11" aria-hidden="true">${g}</svg>`}
+  return `<svg viewBox="-.5 -.5 11 11" aria-hidden="true" shape-rendering="crispEdges">${g}</svg>`}
 const DIA=()=>px(ART.dia);
 const RC={ball:{r:1,u:1},car:{u:1,U:2},fish:{o:1},flower:{p:1},hat:{u:1,U:2}};
 const TPR_C=['red','blue','green','yellow'],TPR_O=['ball','car','fish','flower','hat'];
