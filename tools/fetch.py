@@ -1,6 +1,6 @@
 import urllib.request,urllib.parse,urllib.error,json,os,time
 UA='LeoWordWorldAudio/1.0 (https://github.com/rolandmuehlbachler-ai/leo-word-world; educational, low volume) python-urllib'
-WORDS="apple baby ball banana bear bed bird black blue book boy bread brown cake car carrot cat chair cheese chicken cow cup dad dog door duck ear egg eight eye fish five flower foot four frog girl green hair hand hat house milk mom moon mouse mouth nine nose one orange pig pink purple red seven sheep ship shirt shoe six sock spider sun ten three tree two white yellow yes ".split()
+WORDS="horse rabbit lion bee duck lamp star box window clock hen goat".split()
 os.makedirs('src',exist_ok=True)
 def get(url):
   for t in range(8):
