@@ -153,7 +153,11 @@ function tex(base,spots,seed){let s=seed*9301+49297,o=[];for(let y=0;y<10;y++){l
 function block(c1,c2,seed){const rows=tex('x','X',seed);for(let i=1;i<9;i++)rows[i]='z'+rows[i].slice(1,9)+'X';rows[0]='z'.repeat(10);rows[9]='X'.repeat(10);return {rows,pal:{x:c1,X:c2,z:mix(c1,'#ffffff',.35)}}}
 function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 const FACE=[".BBBBBBBB.",".BBBBBBBB.",".mmmmmmmm.",".mwkmmwkm.","MmmmmmmmmM","MmmmMMmmmM",".mmmmmmmm.",".mmrrrrmm.",".mmmmmmmm.","..mmmmmm.."];
-const HL={eye:[1.5,2.5,3,2],nose:[3.5,4.5,3,2],mouth:[2.5,6.5,5,2],ear:[-.5,3.5,2,3],hair:[.5,-.5,9,2.5]};
+const ARW={hair:[10.3,.1,8.35,2],eye:[10.4,3.95,7.65,3.95],ear:[-.4,8.3,1,5.7],nose:[9.9,9.6,6.2,6.2],mouth:[0,10.3,3.1,7.6]};
+function arrow(a){const[x1,y1,x2,y2]=a,L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux,hl=1.1,hw=.7,bx=x2-ux*hl,by=y2-uy*hl;
+  const head=`${x2},${y2} ${bx+nx*hw},${by+ny*hw} ${bx-nx*hw},${by-ny*hw}`;
+  return `<g shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round"><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="#222831" stroke-width=".8"/><polygon points="${head}" fill="#222831" stroke="#222831" stroke-width=".3"/><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="#e53935" stroke-width=".45"/><polygon points="${head}" fill="#e53935"/></g>`}
+const HL={eye:[5.5,2.5,3,2],nose:[3.5,4.5,3,2],mouth:[2.5,6.5,5,2],ear:[-.5,3.5,2,3],hair:[.5,-.5,9,2.5]};
 const ART={
  dog:[".bbbbbbbb.","BbbbbbbbbB","BbkbbbbkbB","BBbbbbbbBB","BBbttttbBB","BBbtkktbBB",".BbttttbB.","..bbrrbb..","...bbbb...",".........."],
  cat:["o........o","oo......oo","oooooooooo","ookooookoo","oooooooooo","oowwppwwoo","kowwwwwwok","oooooooooo",".oooooooo.",".........."],
@@ -234,7 +238,7 @@ function pic(id){
   if(id.startsWith('b:'))id=id.slice(2);
   if(COLORS[id]){const b=block(COLORS[id],mix(COLORS[id],'#000000',.25),id.length*7+3);if(id==='white'){b.pal.x='#f4f6f8';b.pal.X='#aeb8c3';b.pal.z='#ffffff'}if(id==='black')b.pal.z='#555';return px(b.rows,b.pal)}
   const ni=NUMS.indexOf(id);if(ni>=0)return numPic(ni+1);
-  if(HL[id]){const[x,y,w,h]=HL[id];return px(FACE,null,`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#ffd23f" stroke-width=".45"/><rect x="${x-.22}" y="${y-.22}" width="${w+.44}" height="${h+.44}" fill="none" stroke="#222831" stroke-width=".12"/>`)}
+  if(HL[id]){const[x,y,w,h]=HL[id];const f=px(FACE,null,`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#ffd23f" stroke-width=".45"/><rect x="${x-.22}" y="${y-.22}" width="${w+.44}" height="${h+.44}" fill="none" stroke="#222831" stroke-width=".12"/>`).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');return `<svg viewBox="-.5 -.5 11 11" shape-rendering="crispEdges" aria-hidden="true"><g transform="translate(1.5 1.5) scale(.7)">${f}</g>${arrow(ARW[id])}</svg>`}
   return px(ART[id])}
 const DIG={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001111'};
 function numPic(n){const per=n<=4?n:n<=6?3:n<=8?4:5,rowsN=Math.ceil(n/per),top=4.8,cell=Math.min(10/per,(10-top)/rowsN);let g='';
