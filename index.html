@@ -129,11 +129,20 @@ body{margin:0;background:linear-gradient(var(--sky) 0%,var(--sky2) 78%);color:va
 .world .wo{position:absolute;width:7%;aspect-ratio:1;transform:translate(-50%,-100%);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .world .wo.sky{transform:translate(-50%,-50%)}
 .world .wo svg{width:100%;height:100%;display:block}
+.wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,20px);width:min(100%,calc((100vh - 170px)*1.9))}
+.wt{position:relative;aspect-ratio:4/3;border:5px solid var(--ink);background:linear-gradient(#7cc8ff 0 45%,#4c9a3f 45% 50%,#8fd47e 50%);padding:0;cursor:pointer;display:grid;place-items:center}
+.wt .wi{width:46%;aspect-ratio:1}.wt .wi svg{width:100%;height:100%;display:block}
+.wt.locked{filter:grayscale(1) brightness(.85)}.wt.locked .wi{opacity:.35}
+.wt .pl{position:absolute;width:30%;aspect-ratio:1;right:6%;bottom:6%}.wt .pl svg{width:100%;height:100%}
+.wt .nw{position:absolute;width:22%;aspect-ratio:1;left:5%;top:5%;animation:hop 1s infinite}.wt .nw svg{width:100%;height:100%}
+.wt.nope,.world .wo.nope{animation:shake .3s}
+@keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
+.world .wo.off svg{filter:brightness(0);opacity:.16}
 .world .wo.pop{animation:popin .7s ease-out}
 .world .wo.talk{animation:hop .5s}
 @keyframes popin{0%{scale:0}60%{scale:1.5}100%{scale:1}}
 @keyframes hop{50%{translate:0 -18%}}
-@media(max-width:600px){.themes{grid-template-columns:repeat(4,minmax(0,1fr))}.count{font-size:22px}.dots i{width:12px;height:12px}}
+@media(max-width:600px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.themes{grid-template-columns:repeat(4,minmax(0,1fr))}.count{font-size:22px}.dots i{width:12px;height:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -198,6 +207,7 @@ const ART={
  boy:[".uuuuuuuu.",".uuuuuuuu.","uuuuuuuuuu",".mwkmmwkm.",".mmmmmmmm.","MmmmMMmmmM",".mmmmmmmm.",".mmrrrrmm.","..mmmmmm..","..aaaaaa.."],
  girl:["p.yyyyyy.p","pyyyyyyyyp","yymmmmmmyy","ymwkmmwkmy","yymmmmmmyy","y.mmMMmm.y","y.mmmmmm.y","..mrrrrm..","...mmmm...","..pppppp.."],
  ship:["....k.....","....kr....","....krr...","....krrr..","....k.....","bbbbbbbbbb",".bbbbbbbb.","..bbbbbb..","uuuuuuuuuu","aaaaaaaaaa"],
+ padlock:["...kkkk...","..k....k..","..k....k..",".kkkkkkkk.",".kyyyyyyk.",".kyyYYyyk.",".kyyYYyyk.",".kyyyyyyk.",".kkkkkkkk.",".........."],
  book:["..........","..........",".uuu..uuu.","uwwwuuwwwu","uwkkwwkkwu","uwwwwwwwwu","uwkkwwkkwu","uwwwwwwwwu","uuuuuuuuuu",".........."],
  cup:["..........",".RRRRRR...",".rrrrrrRR.",".rrrrrr..R",".rrrrrr..R",".rrrrrrRR.",".rrrrrr...",".rrrrrr...","..RRRR....",".........."],
  chair:["..b.......","..b.......","..b.......","..b.......","..bbbbbbb.","..BBBBBBB.","..b....b..","..b....b..","..b....b..","..b....b.."],
@@ -343,20 +353,24 @@ const icons={play:'<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d
 function bar(){const n=Q.filter(x=>x.t!=='intro').length,d=Q.slice(0,qi).filter(x=>x.t!=='intro').length;
   return `<div class="bar"><div class="count px" id="cnt">${DIA()}<span>${mode==='home'||mode==='world'?S.dias:earned}</span></div><div class="dots">${mode==='play'?Array.from({length:n},(_, i)=>`<i class="${i<d?'on':i===d?'now':''}"></i>`).join(''):''}</div><div class="lock" id="lock" aria-label="Eltern: gedrückt halten">Eltern<b></b></div></div>`}
 function home(){endDemo();mode='home';clearTimeout(idleT);app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1><div class="row" style="align-items:center"><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button>${nextStory()?`<button class="btn" id="story" aria-label="Geschichte" style="background:var(--card)">${px(ART.book)}</button>`:''}${seenWords().length?`<button class="btn" id="alb" aria-label="Meine Welt" style="background:var(--card)">${px(ART.grass)}</button>`:''}</div>
-  <div class="themes">${THEMES.map(t=>`<button class="btn" data-t="${t.id}" aria-label="${t.de}">${pic(t.icon)}<span class="tp"><i style="width:${tProg(t)*100}%"></i></span></button>`).join('')}</div></div>`;
+  <div class="themes">${THEMES.map(t=>`<button class="btn" data-t="${t.id}" aria-label="${t.de}">${pic(t.icon)}</button>`).join('')}</div></div>`;
   app.querySelector('#go').onclick=()=>start(null);const sb=app.querySelector('#story');if(sb)sb.onclick=()=>start('story');const ab=app.querySelector('#alb');if(ab)ab.onclick=()=>{unlock();world()};if(!S.sessions)showHand(app.querySelector('#go'));app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>start(b.dataset.t));wireLock()}
 function known(w){const c=S.cards[w];return !!(c&&(c.S||c.seen))}
-function tProg(t){return t.words.filter(known).length/t.words.length}
-const SKY={sun:[85,11],star:[14,10],bird:[47,14]};
-function wslots(){const ws=Object.keys(WORDS).filter(w=>!SKY[w]),h=w=>{let x=7;for(const ch of w)x=(x*31+ch.charCodeAt(0))>>>0;return x};
-  const order=ws.slice().sort((a,b)=>h(a)-h(b)),pos={};order.forEach((w,i)=>{const r=Math.floor(i/12),c=i%12,j=h(w+'j');pos[w]=[(c+.5)*100/12+((j%30)/10-1.5),44+r*10+(((j>>5)%20)/10-1)]});return pos}
-function world(){mode='world';clearTimeout(idleT);const pos=wslots(),ws=Object.keys(WORDS).filter(known),seen=new Set(S.wseen||[]);
-  const item=w=>{const p=SKY[w]||pos[w];return `<button class="wo ${SKY[w]?'sky':''}" data-w="${w}" aria-label="${w}" style="left:${p[0]}%;top:${p[1]}%;z-index:${Math.round(p[1])}${seen.has(w)?'':';visibility:hidden'}">${pic(w)}</button>`};
-  app.innerHTML=bar()+`<div class="stage worldp"><div class="wtop"><button class="btn" id="hm" aria-label="Start">${icons.homei}</button></div><div class="world">${ws.map(item).join('')}</div></div>`;
+function newIn(t){const seen=new Set(S.wseen||[]);return t.words.some(w=>known(w)&&!seen.has(w))}
+function world(){mode='world';clearTimeout(idleT);
+  app.innerHTML=bar()+`<div class="stage worldp"><div class="wtop"><button class="btn" id="hm" aria-label="Start">${icons.homei}</button></div><div class="wgrid">${THEMES.map(t=>{const open=t.words.some(known);
+    return `<button class="wt ${open?'':'locked'}" data-a="${t.id}" aria-label="${t.de}"><span class="wi">${pic(t.icon)}</span>${open?'':`<span class="pl">${px(ART.padlock)}</span>`}${open&&newIn(t)?`<span class="nw">${px(ART.star)}</span>`:''}</button>`}).join('')}</div></div>`;
   app.querySelector('#hm').onclick=home;
+  app.querySelectorAll('.wt').forEach(b=>b.onclick=()=>{const t=THEMES.find(x=>x.id===b.dataset.a);if(t.words.some(known)){unlock();area(t.id)}else{b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope')}});wireLock()}
+function area(th){mode='world';clearTimeout(idleT);const T=THEMES.find(t=>t.id===th),ws=T.words,seen=new Set(S.wseen||[]);
+  const n=ws.length,rows=n<=5?1:n<=10?2:3,per=Math.ceil(n/rows),sz=Math.min(13,84/per);
+  const item=(w,i)=>{const r=Math.floor(i/per),c=i%per,inRow=Math.min(per,n-r*per),x=50+(c-(inRow-1)/2)*(88/per),y=[[80],[60,92],[52,73,94]][rows-1][r];const k=known(w);
+    return `<button class="wo ${k?'':'off'}" data-w="${w}" aria-label="${k?w:'noch offen'}" style="width:${sz}%;left:${x}%;top:${y}%;z-index:${Math.round(y)}${k&&!seen.has(w)?';visibility:hidden':''}">${pic(w)}</button>`};
+  app.innerHTML=bar()+`<div class="stage worldp"><div class="wtop"><button class="btn" id="bk" aria-label="Zurück">${px(ART.grass)}</button></div><div class="world">${ws.map(item).join('')}</div></div>`;
+  app.querySelector('#bk').onclick=world;
   const talk=(b,cb)=>{b.classList.remove('talk');void b.offsetWidth;b.classList.add('talk');sayKey(b.dataset.w,1,cb)};
-  app.querySelectorAll('.wo').forEach(b=>b.onclick=()=>{unlock();talk(b)});
-  const fresh=ws.filter(w=>!seen.has(w));S.wseen=ws;save();
+  app.querySelectorAll('.wo').forEach(b=>b.onclick=()=>{if(known(b.dataset.w)){unlock();talk(b)}else{b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope')}});
+  const fresh=ws.filter(w=>known(w)&&!seen.has(w));S.wseen=[...new Set([...(S.wseen||[]),...fresh])];save();
   let i=0;const next=()=>{if(mode!=='world'||i>=fresh.length)return;const b=app.querySelector(`.wo[data-w="${fresh[i++]}"]`);if(!b)return next();b.style.visibility='';b.classList.add('pop');setTimeout(()=>sayKey(b.dataset.w,1,()=>setTimeout(next,350)),450)};
   (clipsP||Promise.resolve()).then(()=>setTimeout(next,500));wireLock()}
 function buildQueue(th){const now=Date.now(),cards=S.cards,inT=w=>!th||WORDS[w].theme===th;
