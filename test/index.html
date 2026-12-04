@@ -147,6 +147,8 @@ body{margin:0;background:linear-gradient(var(--sky) 0%,var(--sky2) 78%);color:va
 .ct.talk{animation:chop .5s}.ct.nope{animation:shake .3s}
 @keyframes chop{50%{translate:0 -12%}}
 @keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
+.play.off{background:#2a3550;box-shadow:inset -9px -9px 0 #1a2238,inset 9px 9px 0 #3c4a6e;position:relative}.play.off svg{width:55%;height:55%}.play.off.nope{animation:shake .3s}
+.play.off .zz{position:absolute;right:10%;top:8%;color:#fff;font-size:clamp(14px,2.4vh,22px);letter-spacing:2px;animation:pulse 1s infinite alternate}
 @keyframes popin{0%{scale:0}60%{scale:1.5}100%{scale:1}}
 @media(max-width:600px){.themes{grid-template-columns:repeat(4,minmax(0,1fr))}.count{font-size:22px}.dots i{width:12px;height:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -306,6 +308,16 @@ let S={v:1,cards:{},dias:0,sessions:0,set:{voice:'',rate:.85},upd:0};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S=Object.assign(S,j)}catch(e){}
 let dbRef=null,saving=false,again=false,saveT=0,where='Nur auf diesem Gerät (Browser-Speicher).';
 let demo=false;
+/* daily play limit: fixed 12 min, own storage key, not touched by any reset */
+const LIMIT=12*60e3,DKEY=KEY.replace('words','day');
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dayGet(){const t=today();let ms=0;try{const a=JSON.parse(localStorage.getItem(DKEY)||'null');if(a&&a.d===t)ms=a.ms||0}catch(e){}if(S.day&&S.day.d===t)ms=Math.max(ms,S.day.ms||0);return ms}
+let curDay=today(),used=dayGet();
+function timeUp(){const t=today();if(t!==curDay){curDay=t;used=0}used=Math.max(used,dayGet());return used>=LIMIT}
+setInterval(()=>{const t=today();if(t!==curDay){curDay=t;used=dayGet();if(mode==='home')home();return}
+  if(document.visibilityState!=='visible'||demo||!['play','end','col'].includes(mode))return;
+  used=Math.max(used,dayGet())+1000;const rec={d:t,ms:used};try{localStorage.setItem(DKEY,JSON.stringify(rec))}catch(e){}S.day=rec;
+  if(used%15000<1000)save();if(mode==='col'&&used>=LIMIT)home()},1000);
 function save(){if(demo)return;S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,1200)}
 async function flush(){if(!dbRef)return;if(saving){again=true;return}saving=true;try{await dbRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(again){again=false;flush()}}
 (async()=>{try{const c=window.claude;if(!c||!c.use)return;const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;
@@ -378,8 +390,9 @@ function pathHTML(p,b){const o=[],g=nextMS(p),far=END>b+9,last=far?b+8:END;if(fa
     if(isMS(i)&&i!==p)o.push(`<div class="ob ${i===g?'goal':''}" data-i="${i}" style="left:${x}%">${px(i<p?ART.chesto:ART.chest)}</div>`)}
   o.push(`<div class="ob castle ${far?'far':''} ${g===END&&!far?'goal':''}" data-i="${far?'far':END}" style="left:${(far?9:END-b)*10}%">${px(ART.castle)}</div>`);
   o.push(`<div class="fig" id="fig" style="left:${(p-b)*10}%">${px(ART.hero)}</div>`);return `<div class="path" aria-label="Weg">${o.join('')}</div>`}
-function home(){endDemo();mode='home';clearTimeout(idleT);pathInit();const to=S.path;let from=Math.min(S.pathShown==null?to:S.pathShown,to);if(to-from>5)from=to-1;const b=Math.max(0,Math.min(from-2,END-9));
-  app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1>${pathHTML(from,b)}<div class="row" style="align-items:center"><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button><button class="btn" id="col" aria-label="Sammlung">${px(ART.book)}</button></div></div>`;
+function home(){endDemo();mode='home';clearTimeout(idleT);pathInit();const up=timeUp();const to=S.path;let from=Math.min(S.pathShown==null?to:S.pathShown,to);if(to-from>5)from=to-1;const b=Math.max(0,Math.min(from-2,END-9));
+  app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1>${pathHTML(from,b)}${up?`<div class="row" style="align-items:center"><button class="btn play off" id="go" aria-label="Bis morgen">${px(ART.moon)}<span class="zz px">z z z</span></button></div>`:`<div class="row" style="align-items:center"><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button><button class="btn" id="col" aria-label="Sammlung">${px(ART.book)}</button></div>`}</div>`;
+  if(up){const g=app.querySelector('#go');g.onclick=()=>{g.classList.remove('nope');void g.offsetWidth;g.classList.add('nope')};wireLock();return}
   app.querySelector('#go').onclick=()=>start(null);app.querySelector('#col').onclick=()=>{unlock();collection()};if(!S.sessions&&from===to)showHand(app.querySelector('#go'));wireLock();
   if(from<to){let i=from;const fig=app.querySelector('#fig');
     const step=()=>{if(mode!=='home'||!app.contains(fig))return;if(i>=to){S.pathShown=to;save();return}i++;
@@ -391,7 +404,7 @@ function home(){endDemo();mode='home';clearTimeout(idleT);pathInit();const to=S.
           setTimeout(()=>sayKey('great_job'),300);setTimeout(()=>{ob.classList.add('gone');const g=nextMS(i),n=app.querySelector(`.ob[data-i="${g}"]`);n&&n.classList.add('goal')},1600);setTimeout(step,2300)},450)}
       else setTimeout(step,650)};
     (clipsP||Promise.resolve()).then(()=>setTimeout(step,700))}}
-function collection(){endDemo();mode='col';clearTimeout(idleT);S.story=S.story||{};
+function collection(){if(timeUp())return home();endDemo();mode='col';clearTimeout(idleT);S.story=S.story||{};
   const sto=`<div class="cset sto">${STORIES.map(st=>`<button class="btn ct ${S.story[st.id]?'':'off'}" data-s="${st.id}" aria-label="Geschichte">${px(ART.book)}</button>`).join('')}</div>`;
   const sets=THEMES.map(t=>`<div class="cset">${t.words.map(w=>`<button class="btn ct ${known(w)?'':'off'}" data-w="${w}" aria-label="${known(w)?w:'noch offen'}">${pic(w)}</button>`).join('')}</div>`).join('');
   app.innerHTML=bar()+`<div class="stage colp"><div class="ctop"><button class="btn" id="bk" aria-label="Start">${icons.homei}</button></div><div class="colg">${sto}${sets}</div></div>`;
@@ -430,7 +443,7 @@ function demoStart(type){unlock();clearTimeout(idleT);demo=true;theme='demo';con
   ['pig','blue','banana','two','eye'].forEach(w=>{if(!S.cards[w]||!S.cards[w].S)S.cards[w]={S:3,D:5,reps:3,last:now-3*864e5,due:now+5*864e5,ok:3}});
   Q=type==='tpr'?[0,1,2].map(()=>tprItem(TPR_C,TPR_O)):type==='pair'?PAIRS.map(pr=>({t:'pair',w:pr[0],opts0:pr.slice()})):type==='story'?storyQueue(STORIES[0]):type==='qa'?['dog','apple'].map(w=>({t:'qa',w})):ws.slice(0,4).map(w=>type==='intro'?{t:'intro',w}:{t:type,w});if(type==='yn')Q.forEach((it,i)=>{if(i%2)it.pic=null});
   qi=0;earned=0;graded=new Set();mode='play';next()}
-function start(th){unlock();clearTimeout(idleT);endDemo();pathInit();S.pathShown=S.path;if(th==null&&opened('story')&&nextStory()&&((S.path||0)<END?((S.path||0)-10)%3===0:(S.sessions||0)%3===0))th='story';theme=th;if(th==='story'){curStory=nextStory();if(!curStory)return home();Q=storyQueue(curStory)}else Q=th==='test'?testQueue():buildQueue(th);qi=0;earned=0;graded=new Set();mode='play';tone([[1,.01]]);next()}
+function start(th){unlock();clearTimeout(idleT);endDemo();if(th!=='test'&&timeUp())return home();pathInit();S.pathShown=S.path;if(th==null&&opened('story')&&nextStory()&&((S.path||0)<END?((S.path||0)-10)%3===0:(S.sessions||0)%3===0))th='story';theme=th;if(th==='story'){curStory=nextStory();if(!curStory)return home();Q=storyQueue(curStory)}else Q=th==='test'?testQueue():buildQueue(th);qi=0;earned=0;graded=new Set();mode='play';tone([[1,.01]]);next()}
 function next(){if(qi>=Q.length)return finish();cur=Q[qi];cur.t0=0;cur.miss=0;render()}
 function options(w,n){const t=WORDS[w].theme,pool=THEMES.find(x=>x.id===t).words.filter(x=>x!==w);
   const known=pool.filter(x=>S.cards[x]&&S.cards[x].S),rest=pool.filter(x=>!known.includes(x));shuffle(known);shuffle(rest);
@@ -513,7 +526,7 @@ function finish(){mode='end';clearTimeout(idleT);if(theme==='replay'){theme=null
    ${Array.from({length:nd},(_, i)=>`<rect x="${2.6+(i%6)*2.5+(Math.floor(i/6)%2)*1.2}" y="${2.4-Math.floor(i/6)*1.5}" width="1.5" height="1.5" fill="${i%2?'#5ee6e6':'#1a9c9c'}"/>`).join('')}
    <rect x="1" y="8" width="18" height="1" fill="#5e3a1a"/><rect x="9" y="7" width="2" height="3" fill="#ffd23f"/></svg>
    <div class="row"><button class="btn" id="again" aria-label="Nochmal">${icons.again}</button><button class="btn" id="hm" aria-label="Start">${icons.homei}</button></div></div>`;
-  wireLock();yay();setTimeout(()=>sayKey('great_job'),300);setTimeout(()=>{if(mode==='end')showHand(app.querySelector('#again'))},2500);
+  if(timeUp()){const a=app.querySelector('#again');if(a)a.style.display='none'}wireLock();yay();setTimeout(()=>sayKey('great_job'),300);setTimeout(()=>{if(mode==='end')showHand(app.querySelector('#again'))},2500);
   app.querySelector('#again').onclick=()=>start(theme==='test'||theme==='story'?null:theme);app.querySelector('#hm').onclick=home}
 
 /* ---------- parent panel ---------- */
@@ -527,7 +540,7 @@ async function parent(){const now=Date.now(),all=Object.keys(WORDS),st=all.map(w
   const cnt=k=>st.filter(x=>x===k).length,dueTom=all.filter(w=>S.cards[w]&&S.cards[w].S&&S.cards[w].due<=startOfDay(now)+2*DAY).length;
   const p=document.createElement('div');p.className='panel';
   p.innerHTML=`<div class="sheet"><button class="pbtn close" id="x">Schließen</button><h2>Leos Fortschritt</h2>
-   <p>${S.sessions} ${S.sessions===1?'Runde':'Runden'} gespielt, ${S.dias} Diamanten gesammelt.</p><p>Weg: Schritt ${S.path||0} von ${END}${(S.path||0)>=END?' – Burg erreicht, Level 1 geschafft!':', nächstes Ziel bei Schritt '+nextMS(S.path||0)}. Freigeschaltet: ${MS.filter(m=>opened(m.t)).map(m=>MSN[m.t]).join(', ')||'nur Hören &amp; Antippen'}${MS.find(m=>!opened(m.t))?'. Als Nächstes: '+MSN[MS.find(m=>!opened(m.t)).t]+' (Schritt '+MS.find(m=>!opened(m.t)).at+')':''}.</p>
+   <p>${S.sessions} ${S.sessions===1?'Runde':'Runden'} gespielt, ${S.dias} Diamanten gesammelt.</p><p>Heute gespielt: ${Math.floor(dayGet()/60000)} von 12 Minuten (fest eingestellt; die laufende Runde darf fertig gespielt werden).</p><p>Weg: Schritt ${S.path||0} von ${END}${(S.path||0)>=END?' – Burg erreicht, Level 1 geschafft!':', nächstes Ziel bei Schritt '+nextMS(S.path||0)}. Freigeschaltet: ${MS.filter(m=>opened(m.t)).map(m=>MSN[m.t]).join(', ')||'nur Hören &amp; Antippen'}${MS.find(m=>!opened(m.t))?'. Als Nächstes: '+MSN[MS.find(m=>!opened(m.t)).t]+' (Schritt '+MS.find(m=>!opened(m.t)).at+')':''}.</p>
    <div class="sum"><div><b>${cnt('sure')}</b>sitzen (≥ 7 Tage)</div><div><b>${cnt('learn')}</b>werden geübt</div><div><b>${cnt('due')}</b>heute fällig</div><div><b>${cnt('new')}</b>noch neu</div></div>
    <p class="note">„Sitzt“ heißt: Der Planer schätzt, dass Leo das Wort noch mindestens eine Woche sicher erkennt. Bis morgen fällig: ${dueTom} Wörter. Pro Runde kommen 1–3 neue Wörter dazu, je nachdem wie viel zu wiederholen ist.</p>
    ${THEMES.map(t=>`<h3>${t.de}</h3><div class="words">${t.words.map(w=>{const [k,l]=status(w,now),c=S.cards[w];const tip=c&&c.S?` title="nächste Wiederholung ${fmtDue(c.due)} · richtig ${c.ok||0}, falsch ${c.miss||0}"`:'';
