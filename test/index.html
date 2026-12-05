@@ -162,9 +162,15 @@ body{margin:0;background:linear-gradient(var(--sky) 0%,var(--sky2) 78%);color:va
 {
 /* ---------- pixel art ---------- */
 const PAL={k:'#222831',w:'#ffffff',l:'#c9cfd6',g:'#8a8f96',G:'#5d6168',b:'#9a6533',B:'#5e3a1a',t:'#d4a96a',s:'#f0d98c',S:'#d9bb63',r:'#e53935',R:'#a81f1f',p:'#f7a1b5',P:'#de6f8d',y:'#ffd23f',Y:'#e0a000',o:'#ff8c1a',O:'#d9680f',n:'#5cb85c',N:'#2f7d32',c:'#5ee6e6',C:'#1a9c9c',u:'#2f6fe0',U:'#1d3f9a',a:'#9fdcff',m:'#f2c29b',M:'#d99a6c'};
-function px(rows,pal,extra){pal=Object.assign({},PAL,pal||{});let h=rows.length,w=rows[0].length,o='';
+function px(rows,pal,extra,ol){pal=Object.assign({},PAL,pal||{});let h=rows.length,w=rows[0].length,o='';
   rows.forEach((r,y)=>{let x=0;while(x<w){const ch=r[x];let e=x;while(e<w&&r[e]===ch)e++;if(ch!=='.'&&pal[ch])o+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${pal[ch]}"/>`;x=e}});
-  return `<svg viewBox="-.5 -.5 ${w+1} ${h+1}" shape-rendering="crispEdges" aria-hidden="true">${o}${extra||''}</svg>`}
+  if(ol){const f=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&rows[y][x]!=='.'&&pal[rows[y][x]];let d='';
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(f(x,y)){if(!f(x,y-1))d+=`M${x} ${y}h1`;if(!f(x,y+1))d+=`M${x} ${y+1}h1`;if(!f(x-1,y))d+=`M${x} ${y}v1`;if(!f(x+1,y))d+=`M${x+1} ${y}v1`}
+    o+=`<path d="${d}" fill="none" stroke="#222831" stroke-width="${(w*.045).toFixed(2)}" stroke-linecap="square"/>`}
+  let vb=`-.5 -.5 ${w+1} ${h+1}`;
+  if(ol&&!extra){let x0=w,y0=h,x1=-1,y1=-1;rows.forEach((r,y)=>{for(let x=0;x<w;x++)if(r[x]!=='.'){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}});
+    if(x1>=0){const sd=Math.max(x1-x0+1,y1-y0+1,w*.7)+1,cx=(x0+x1+1)/2,cy=(y0+y1+1)/2;vb=`${cx-sd/2} ${cy-sd/2} ${sd} ${sd}`}}
+  return `<svg viewBox="${vb}" shape-rendering="crispEdges" aria-hidden="true">${o}${extra||''}</svg>`}
 function tex(base,spots,seed){let s=seed*9301+49297,o=[];for(let y=0;y<10;y++){let r='';for(let x=0;x<10;x++){s=s*16807%2147483647;const v=s%100;r+=v<14?spots[0]:v<22&&spots[1]?spots[1]:base}o.push(r)}return o}
 function block(c1,c2,seed){const rows=tex('x','X',seed);for(let i=1;i<9;i++)rows[i]='z'+rows[i].slice(1,9)+'X';rows[0]='z'.repeat(10);rows[9]='X'.repeat(10);return {rows,pal:{x:c1,X:c2,z:mix(c1,'#ffffff',.35)}}}
 function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
@@ -180,38 +186,38 @@ const ART={
  pig:["pppppppppp","pppppppppp","pppppppppp","pwkppppkwp","pppppppppp","ppPPPPPPpp","ppPkPPkPpp","ppPPPPPPpp","pppppppppp","pppppppppp"],
  cow:["t........t","tBBBwwBBBt",".BwwwwwwB.",".wkwwwwkw.",".wwwBBwww.",".wwwwwwww.",".pppppppp.",".pkppppkp.",".pppppppp.",".BBwwwwBB."],
  sheep:["llllllllll","lwwwwwwwwl","lwttttttwl","wtwkttkwtw","wttttttttw","wtttpptttw","wttttttttw","lwttttttwl","lwwwwwwwwl",".llllllll."],
- chicken:["..wwwwww..","..wwwwww..","..wkwwkw..","..wwwwww..","..oooooo..","..oooooo..","...rrrr...","...rrrr...","..wwwwww..","..llllll.."],
+ chicken:["................","...rr...........","..rrr...........","..wwww..........",".wwkww..........","yywwww..........","..rwww.....ww...","..rwwww...www...","...wwwwwwwwwww..","...wwwwwwwwwww..","...wwwlllwwwww..","....wwwllllwww..",".....wwwwwwww...",".......y..y.....",".......y..y.....","......yy.yy....."],
  fish:["..........","..........","...oooo...","..oooooo.o",".okooooooo",".oooyyoooo","..oooooo.o","...oooo...","..........",".........."],
  bird:["..........","..........","..uuu.....",".ukuuu....","ouuuuuu...",".uuaaauuu.","..uaaauuuu","...uuuuu..","....o.o...",".........."],
- horse:["..B....B..","..bB..Bb..","..bbBBbb..","..bkbbkb..","..bbbbbb..","...bbbb...","...tttt...","...tttt...","...tkkt...","...tttt..."],
+ horse:["................","..B.............",".Bbb............",".bkbB...........","bbbbBB..........","bbbbbBB.........","bb..bbBB........","....bbbbbbbbbbB.","....bbbbbbbbbbbB","....bbbbbbbbbb.B","....bbbbbbbbbb.B","....bb.b....bb..","....bb.b....b.b.","....b..b....b.b.","....b..b....b.b.","....k..k....k.k."],
  rabbit:[".gl....lg.",".gp....pg.",".gp....pg.",".gl....lg.","..llllll..",".lkllllkl.",".lllpplll.",".llwwwwll.","..llllll..",".........."],
  lamp:["..........","...yyyy...","..yyyyyy..",".yyyyyyyy.",".YYYYYYYY.","....bb....","....bb....","....bb....","..BBBBBB..",".........."],
  frog:[".nn....nn.","nwkn..nwkn","nnnnnnnnnn","nnnnnnnnnn","nNNNNNNNNn","nnnnnnnnnn",".nnnnnnnn.","NN......NN","..........",".........."],
  spider:["..........","k........k",".k.kkkk.k.","..kkkkkk..","kkkrkkrkkk","..kkkkkk..",".k.kkkk.k.","k........k","..........",".........."],
  apple:["....B.....","....Bn....",".rrrBrrr..","rwrrrrrrr.","rwrrrrrrrr","rrrrrrrrrr","rrrrrrrrrr",".rrrrrrrR.","..rrRRRR..","...R..R..."],
  banana:["........B.",".......yy.","......yyy.",".....yyyy.","....yyyy..","..yyyyy...","yyyyyY....",".YYYY.....","..........",".........."],
- bread:["..........","..........","..........","..tttttt..",".tttttttt.","tbttbttbtt","tttttttttt","tttttttttt",".bbbbbbbb.",".........."],
+ bread:["................","................","................","................","....bbbbbbbb....","..bbbsbbbsbbbb..",".bbbsbbbsbbbsbb.",".bbbbbbbbbbbbbb.",".bbbbbbbbbbbbbb.",".BbbbbbbbbbbbbB.",".BBbbbbbbbbbbBB.","..BBBBBBBBBBBB..","................","................","................","................"],
  cheese:["..........","........y.","......yyyy","....yyyyyy","..yyYyyyyy","yyyyyyyYyy","yyYyyyyyyy","yyyyyyyyyy","YYYYYYYYYY",".........."],
- egg:["...llll...","..lwwwwl..",".lwwwwwwl.",".lwwwwwwl.","lwwwwwwwwl","lwwwwwwwwl","lwwwwwwwwl",".lwwwwwwl.","..llllll..",".........."],
- milk:[".llllllll.",".l......l.",".lwwwwwwl.",".lwwwwwwl.",".lwwwwwwl.",".lwwwwwwl.",".lwwwwwwl.",".lwwwwwwl.",".lwwwwwwl.",".llllllll."],
+ egg:["................","................",".....wwwwww.....","....wwwwwwww....","....wwwwwwww....","...wwwwwwwwww...","...wwwwwwwwww...","...wwwwwwwwww...","...wwwwwwwwwl...","...wwwwwwwwll...","...wwwwwwwlll...","...wwwwwwwlll...","....wwwwwlll....","....wwwwllll....",".....wwllll.....",".......ll......."],
+ milk:["................",".....uuuuuu.....",".....wwwwww.....","....wwwwwwww....","...wwwwwwwwww...","...llllllllll...","...wwwwwwwwww...","...wwwwwwwwww...","...uuuuuuuuuu...","...uuuuwwuuuu...","...uuuwwwwuuu...","...uuuwwwwuuu...","...uuuuwwuuuu...","...wwwwwwwwww...","...wwwwwwwwww...","................"],
  carrot:["...n..n...","....nn....","..oooooo..","..oOoooo..","...ooooo..","...ooOo...","....ooo...","....oo....",".....o....",".........."],
  cake:["....o.....","....w.....","....w.....","pppppppppp","pwppwpppwp","tttttttttt","pppppppppp","tttttttttt","tttttttttt","llllllllll"],
  hand:["..m.m.m...","..m.m.m.m.","..m.m.m.m.","m.mmmmmmm.","mmmmmmmmm.",".mmmmmmmm.","..mmmmmm..","...mmmm...","...MMMM...","...MMMM..."],
- foot:["..mmm.....","..mmm.....","..mmm.....","..mmm.....","..mmmm....","..mmmmmmm.","..mmmmmmmm","..mmmmmmmm","...MMMMMMM",".........."],
+ foot:["................","...mmm..........","...mmm.mm.mm....","...mmm.mm.mm.mm.","................","...mmmmmmmmmm...","...mmmmmmmmmmm..","...mmmmmmmmmm...","....mmmmmmmmm...","....mmmmmmmm....",".....mmmmmmm....",".....mmmmmmm....",".....mmmmmmmm...",".....mmmmmmmm...","......mmmmmm....","................"],
  house:["....RR....","...RRRR...","..RRRRRR..",".RRRRRRRR.","RRRRRRRRRR",".tttttttt.",".taattttt.",".taatBBtt.",".ttttBBtt.",".ttttBBtt."],
  door:["..BBBBBB..","..BaaaaB..","..BaaaaB..","..BBBBBB..","..BbbbbB..","..BbbbyB..","..BbbbbB..","..BbbbbB..","..BbbbbB..","..BBBBBB.."],
- bed:["..........","..........","B.........","Bww.......","Bwwrrrrrrr","Brrrrrrrrr","BBBBBBBBBB","B........B","..........",".........."],
+ bed:["................","................","BB..............","BB..............","BB..............","BBww............","BBwwwrrrrrrrrrrr","BBrrrrrrrrrrrrrr","BBrrrrrrrrrrrrrr","BBbbbbbbbbbbbbbB","BB............BB","BB............BB","................","................","................","................"],
  tree:["..NNNNNN..",".NnnnnNnN.","NnnNnnnnnN","NnnnnnNnnN","NnNnnnnnnN",".NNNnnNNN.","....bb....","....bb....","....bb....","..nnnnnn.."],
  sun:["y...yy...y",".y..yy..y.","...yyyy...","..yyyyyy..","yyyyyyyyyy","yyyyyyyyyy","..yyyyyy..","...yyyy...",".y..yy..y.","y...yy...y"],
  moon:["...YYYY...",".YYyy.....",".Yyy......","Yyy.......","Yyy.......","Yyy.......","Yyy.......",".Yyy......",".YYyy.....","...YYYY..."],
- ball:["...rrrr...",".rrrrrrrr.",".rwwrrrrr.","rrwrrrrrrr","wwwwwwwwww","uuuuuuuuuu","uuuuuuuuuu",".uuuuuuuu.",".uuuuuuuu.","...uuuu..."],
+ ball:["................",".....rrrrrr.....","...rrrrrrrrrr...","..rrwwrrrrrrrr..","..rwwwrrrrrrrr..",".rrwwwrrrrrrrrr.",".rrrrrrrrrrrrrr.",".rrrrrrrrrrrrrr.",".rrrrrrrrrrrrrR.",".rrrrrrrrrrrrRR.",".rrrrrrrrrrRRRR.","..rrrrrrrrRRRR..","..rrrrrrrRRRRR..","...rrrrRRRRRR...",".....rRRRRR.....","................"],
  car:["..........","..........","..uuuuuu..","..uaauaau.","uuuuuuuuuu","uuuuuuuuuy","uukkuuukku","..kk...kk.","..........",".........."],
  flower:["...p.p....","..ppppp...",".ppyyypp..","..pyyyp...",".ppyyypp..","..ppppp...","....n.....","..nnn.....","....nnn...","....n....."],
- mouse:["GG......GG","GlG....GlG","GGggggggGG",".gggggggg.",".gkggggkg.",".gggggggg.","..gggpggg.","..gggggg..","...gggg...",".........."],
+ mouse:["................","................","................","....gg..........","...gppg.........","...gppgggg......","..gggggggggg....",".gkgggggggggg...","pggggggggggggg..",".ggggggggggggg..","..gggggggggggg..","...ggggggggggPP.","....g.g..g.g..P.","..............P.",".............P..","................"],
  duck:["...yyyy...","..yyyyyy..","..ykyyyy..","..yyyyooo.","...yyyy...",".yyyyyyyy.","yyyyyyyyyy","yyyYYYyyyy",".yyyyyyyy.","...o..o..."],
  bear:["BB......BB","BbB....BbB","BBbbbbbbBB",".bbbbbbbb.",".bkbbbbkb.",".bbbttbbb.",".bbtkktbb.",".bbttttbb.","..bbbbbb..",".........."],
- hat:["..........","..........","...uuuu...","..uuuuuu..",".uuuuuuuu.",".uuuuuuuu.",".UUUUUUUU.","uuuuuuuuuu","UUUUUUUUUU",".........."],
- shoe:["..........","..........","..........","..rrr.....","..rwrr....","..rrwrrr..",".rrrrrrrrr","rrrrrrrrrr","wwwwwwwwww","llllllllll"],
+ hat:["................","................","....UUUUUUUU....","....UuuuuuuU....","....UuuuuuuU....","....UuuuuuuU....","....UuuuuuuU....","....UuuuuuuU....","....UuuuuuuU....","....wwwwwwww....","....UuuuuuuU....","UUUUUUUUUUUUUUUU",".UUUUUUUUUUUUUU.","................","................","................"],
+ shoe:["................","................","................","................","..RRRRRR........","..RrrrrRR.......","..Rrrrwrrr......","..Rrrrrwrrr.....","..Rrrrrrwrrrr...","..Rrrrrrrrrrrrr.","..Rrrrrrrrrrrrrr",".RRRRRRRRRRRRRRR",".wwwwwwwwwwwwwww",".lllllllllllllll","................","................"],
  shirt:["..nn..nn..",".nnnNNnnn.","nnnnnnnnnn","nnnnnnnnnn","..nnnnnn..","..nnnnnn..","..nnnnnn..","..nnnnnn..","..nnnnnn..","..NNNNNN.."],
  sock:["...wwww...","...uuuu...","...wwww...","...uuuu...","...uuuu...","...uuuu...","...uuuuu..","...uuuuuuu","....uuuuuu",".........."],
  mom:["..BBBBBB..",".BBBBBBBB.","BBmmmmmmBB","BmwkmmwkmB","BmmmmmmmmB","BmmmMMmmmB","BmmmmmmmmB","BBmrrrrmBB","BB.mmmm.BB","BB......BB"],
@@ -219,15 +225,15 @@ const ART={
  baby:["....y.....","...y......","..mmmmmm..",".mmmmmmmm.",".mkmmmmkm.",".mmmmmmmm.",".mpmrrmpm.",".mmmmmmmm.","..mmmmmm..",".........."],
  boy:[".uuuuuuuu.",".uuuuuuuu.","uuuuuuuuuu",".mwkmmwkm.",".mmmmmmmm.","MmmmMMmmmM",".mmmmmmmm.",".mmrrrrmm.","..mmmmmm..","..aaaaaa.."],
  girl:["p.yyyyyy.p","pyyyyyyyyp","yymmmmmmyy","ymwkmmwkmy","yymmmmmmyy","y.mmMMmm.y","y.mmmmmm.y","..mrrrrm..","...mmmm...","..pppppp.."],
- ship:["....k.....","....kr....","....krr...","....krrr..","....k.....","bbbbbbbbbb",".bbbbbbbb.","..bbbbbb..","uuuuuuuuuu","aaaaaaaaaa"],
+ ship:[".......k........",".......kw.......",".......kww......",".......kwww.....",".......kwwww....","......wkwwwww...",".....wwkwwwwww..","....wwwkwwwwwww.",".......k........","bbbbbbbbbbbbbbbb",".bbbbbbbbbbbbbb.","..BBBBBBBBBBBB..","uuuuuuuuuuuuuuuu","aauuaauuaauuaauu","................","................"],
  hero:["...uuuu...","..uuuuuu..","..mkmmkm..","..mmmmmm..","...mrrm...",".moooooom.",".moooooom.","..oooooo..","..UU..UU..","..kk..kk.."],
  castle:["....Grr...","....Grr...","....G.....","g.g.gg.g.g","gggggggggg","gkggggggkg","gGggggggGg","gggBBBBggg","gggBBBBggg","GGGBBBBGGG"],
  chest:["..........","..........",".BBBBBBBB.",".BbbbbbbB.",".BbbbbbbB.",".BBBByBBB.",".BbbbYbbB.",".BbbbbbbB.",".BbbbbbbB.",".BBBBBBBB."],
  chesto:[".BBBBBBBB.",".BbbbbbbB.",".BBBBBBBB.","..........",".BcCcCcCB.",".BBBByBBB.",".BbbbYbbB.",".BbbbbbbB.",".BbbbbbbB.",".BBBBBBBB."],
  padlock:["...kkkk...","..k....k..","..k....k..",".kkkkkkkk.",".kyyyyyyk.",".kyyYYyyk.",".kyyYYyyk.",".kyyyyyyk.",".kkkkkkkk.",".........."],
- book:["..........","..........",".uuu..uuu.","uwwwuuwwwu","uwkkwwkkwu","uwwwwwwwwu","uwkkwwkkwu","uwwwwwwwwu","uuuuuuuuuu",".........."],
+ book:["................","................","................",".wwwwwwkkwwwwww.",".wlllllkklllllw.",".wwwwwwkkwwwwww.",".wllllwkkwllllw.",".wwwwwwkkwwwwww.",".wlllllkklllllw.",".wwwwwwkkwwwwww.",".wllllwkkwllllw.",".wwwwwwkkwwwwww.","uuuuuuuuuuuuuuuu",".uuuuuuuuuuuuuu.","................","................"],
  cup:["..........",".RRRRRR...",".rrrrrrRR.",".rrrrrr..R",".rrrrrr..R",".rrrrrrRR.",".rrrrrr...",".rrrrrr...","..RRRR....",".........."],
- chair:["..b.......","..b.......","..b.......","..b.......","..bbbbbbb.","..BBBBBBB.","..b....b..","..b....b..","..b....b..","..b....b.."],
+ chair:["...BBBBBBBBBB...","...BbbbbbbbbB...","...BbbbbbbbbB...","...BBBBBBBBBB...","...B..B..B..B...","...B..B..B..B...","...B..B..B..B...","..tttttttttttt..","..bbbbbbbbbbbb..","..BBBBBBBBBBBB..","..BB........BB..","..BB........BB..","..BB........BB..","..BB........BB..","..BB........BB..","................"],
  star:["....yy....","....yy....","...yyyy...","yyyyyyyyyy",".yyyyyyyy.","..yyyyyy..","..yyyyyy..",".yyy..yyy.",".yy....yy.",".........."],
  dia:["..........","..CCCCCC..",".CcwcccccC","CccccccccC",".CccccccC.","..CccccC..","...CccC...","....CC....","..........",".........."],
  grass:["nnnnnnnnnn","nNnnnnNnnn","nNnNnnNnNn","bNbbNbbbNb","bbbbbbbBbb","bBbbbbbbbb","bbbbBbbbbb","bbbbbbbbBb","bBbbbbbbbb","BBBBBBBBBB"],
@@ -256,7 +262,7 @@ function pic(id){
   if(COLORS[id]){const b=block(COLORS[id],mix(COLORS[id],'#000000',.25),id.length*7+3);if(id==='white'){b.pal.x='#f4f6f8';b.pal.X='#aeb8c3';b.pal.z='#ffffff'}if(id==='black')b.pal.z='#555';return px(b.rows,b.pal)}
   const ni=NUMS.indexOf(id);if(ni>=0)return numPic(ni+1);
   if(HL[id]){const[x,y,w,h]=HL[id];const f=px(FACE,null,`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#ffd23f" stroke-width=".45"/><rect x="${x-.22}" y="${y-.22}" width="${w+.44}" height="${h+.44}" fill="none" stroke="#222831" stroke-width=".12"/>`).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');return `<svg viewBox="-.5 -.5 11 11" shape-rendering="crispEdges" aria-hidden="true"><g transform="translate(1.5 1.5) scale(.7)">${f}</g>${arrow(ARW[id])}</svg>`}
-  return px(ART[id])}
+  return px(ART[id],null,'',1)}
 const DIG={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001111'};
 function numPic(n){const per=n<=4?n:n<=6?3:n<=8?4:5,rowsN=Math.ceil(n/per),top=4.8,cell=Math.min(10/per,(10-top)/rowsN);let g='';
   const ds=String(n).split(''),u=.8,gw=3*u,gap=u,tw=ds.length*gw+(ds.length-1)*gap,dx=(10-tw)/2;
@@ -266,9 +272,9 @@ function numPic(n){const per=n<=4?n:n<=6?3:n<=8?4:5,rowsN=Math.ceil(n/per),top=4
     g+=`<svg x="${ox+cell*.06}" y="${oy+cell*.06}" width="${cell*.88}" height="${cell*.88}" viewBox="0 0 10 10" shape-rendering="crispEdges">${px(tile).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`}
   return `<svg viewBox="-.5 -.5 11 11" aria-hidden="true" shape-rendering="crispEdges">${g}</svg>`}
 const DIA=()=>px(ART.dia);
-const RC={ball:{r:1,u:1},car:{u:1,U:2},fish:{o:1},flower:{p:1},hat:{u:1,U:2}};
+const RC={ball:{r:1,R:2},car:{u:1,U:2},fish:{o:1},flower:{p:1},hat:{u:1,U:2}};
 const TPR_C=['red','blue','green','yellow'],TPR_O=['ball','car','fish','flower','hat'];
-function cpic(c,o){const C=COLORS[c],D=mix(C,'#000000',.3),pal={};for(const [k,v] of Object.entries(RC[o]))pal[k]=v===1?C:D;return px(ART[o],pal)}
+function cpic(c,o){const C=COLORS[c],D=mix(C,'#000000',.3),pal={};for(const [k,v] of Object.entries(RC[o]))pal[k]=v===1?C:D;return px(ART[o],pal,'',1)}
 const PAIRS=[['three','tree'],['mouse','house'],['mouth','mouse'],['cat','hat']];
 const STORIES=[
  {id:'st1',pages:[['st1_1',['dog']],['st1_2',['dog','red_ball']],['st1_3',['dog','house']],['st1_4',['house','cat']],['st1_5',['dog','cat']]],
