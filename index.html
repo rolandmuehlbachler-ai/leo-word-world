@@ -123,20 +123,18 @@ body{margin:0;background:linear-gradient(var(--sky) 0%,var(--sky2) 78%);color:va
 @keyframes wob{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @keyframes glow{to{box-shadow:inset -6px -6px 0 #d9d2bd,0 0 0 8px var(--gold)}}
 .themes .btn{position:relative}.tp{position:absolute;left:10%;right:10%;bottom:7%;height:7px;background:rgba(0,0,0,.15)}.tp i{display:block;height:100%;background:#2f7d32}
-.path{position:relative;width:min(100%,760px,calc((100vh - 330px)*4.3));aspect-ratio:10/2.3;margin:4px 0 8px}
-.path>div{position:absolute;width:10%;aspect-ratio:1}
+.path{position:relative;width:min(96%,980px);aspect-ratio:32/4.2;margin:10px 0 14px}
+.path>div{position:absolute;transform:translateX(-50%)}
 .path svg{width:100%;height:100%;display:block}
-.path .st{bottom:0}.path .st.ahead{opacity:.5}
-.path .ob,.path .fig{bottom:43.5%}
-.path .fig{transition:left .45s ease-in-out;z-index:2}
+.path .st{width:3.15%;aspect-ratio:1;bottom:0}.path .st.ahead{opacity:.5}
+.path .ob{width:5.2%;aspect-ratio:1;bottom:23%}
+.path .ob.castle{width:9%;bottom:20%;z-index:1}
+.path .fig{width:6%;aspect-ratio:1;bottom:23%;z-index:2;transition:left .45s ease-in-out}
 .path .fig.hop{animation:fh .45s}
 @keyframes fh{50%{translate:0 -28%}}
 .path .ob.goal{animation:pulse .7s infinite alternate}
-.path .ob.boom{animation:popin .8s ease-out;z-index:3}
-.path .ob.castle{z-index:1;transform:scale(1.7);transform-origin:50% 100%}
-.path .ob.castle.far{transform:scale(1.35);opacity:.85}
 .path .ob.castle.goal{animation:none}
-.path .ob.gone{opacity:0;transition:opacity .5s}
+.path .ob.boom{animation:popin .8s ease-out;z-index:3}
 .colp{justify-content:flex-start;padding-top:6px;gap:10px}
 .ctop{display:flex;width:min(100%,900px)}.ctop .btn{width:64px;height:64px;padding:10px;display:grid;place-items:center}.ctop .btn svg{width:100%;height:100%}
 .colg{width:min(100%,900px);overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:4px 4px 24px;-webkit-overflow-scrolling:touch}
@@ -315,15 +313,16 @@ let S={v:1,cards:{},dias:0,sessions:0,set:{voice:'',rate:.85},upd:0};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S=Object.assign(S,j)}catch(e){}
 let dbRef=null,saving=false,again=false,saveT=0,where='Nur auf diesem Gerät (Browser-Speicher).';
 let demo=false;
+const APPV='v29';
 /* daily play limit: fixed 12 min, own storage key, not touched by any reset */
-const LIMIT=12*60e3,DKEY=KEY.replace('words','day');
+const LIMIT=15*60e3,DKEY=KEY.replace('words','day');
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dayGet(){const t=today();let ms=0;try{const a=JSON.parse(localStorage.getItem(DKEY)||'null');if(a&&a.d===t)ms=a.ms||0}catch(e){}if(S.day&&S.day.d===t)ms=Math.max(ms,S.day.ms||0);return ms}
 let curDay=today(),used=dayGet();
 function timeUp(){const t=today();if(t!==curDay){curDay=t;used=0}used=Math.max(used,dayGet());return used>=LIMIT}
 setInterval(()=>{const t=today();if(t!==curDay){curDay=t;used=dayGet();if(mode==='home')home();return}
   if(document.visibilityState!=='visible'||demo||!['play','end','col'].includes(mode))return;
-  used=Math.max(used,dayGet())+1000;const rec={d:t,ms:used};try{localStorage.setItem(DKEY,JSON.stringify(rec))}catch(e){}S.day=rec;
+  used=Math.max(used,dayGet())+1000;S.totalMs=(S.totalMs==null?dayGet():S.totalMs)+1000;const rec={d:t,ms:used};try{localStorage.setItem(DKEY,JSON.stringify(rec))}catch(e){}S.day=rec;
   if(used%15000<1000)save();if(mode==='col'&&used>=LIMIT)home()},1000);
 function save(){if(demo)return;S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,1200)}
 async function flush(){if(!dbRef)return;if(saving){again=true;return}saving=true;try{await dbRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(again){again=false;flush()}}
@@ -393,22 +392,23 @@ function isMS(i){return i>0&&i<END&&MS.some(m=>m.at===i)}
 function opened(t){const m=MS.find(x=>x.t===t);return !m||(S.path||0)>=m.at}
 function nextMS(p){let i=p+1;while(i<END&&!isMS(i))i++;return Math.min(i,END)}
 function pathInit(){if(S.path==null){S.path=(S.sessions||0)+Object.keys(S.story||{}).length;S.pathShown=S.path}}
-function pathHTML(p,b){const o=[],g=nextMS(p),far=END>b+9,last=far?b+8:END;if(far)o.push(`<div class="st ahead" style="left:90%">${px(ART.grass)}</div>`);for(let i=b;i<=last;i++){const x=(i-b)*10;o.push(`<div class="st ${i>p?'ahead':''}" data-i="${i}" style="left:${x}%">${px(ART.grass)}</div>`);
-    if(isMS(i)&&i!==p)o.push(`<div class="ob ${i===g?'goal':''}" data-i="${i}" style="left:${x}%">${px(i<p?ART.chesto:ART.chest)}</div>`)}
-  o.push(`<div class="ob castle ${far?'far':''} ${g===END&&!far?'goal':''}" data-i="${far?'far':END}" style="left:${(far?9:END-b)*10}%">${px(ART.castle)}</div>`);
-  o.push(`<div class="fig" id="fig" style="left:${(p-b)*10}%">${px(ART.hero)}</div>`);return `<div class="path" aria-label="Weg">${o.join('')}</div>`}
-function home(){endDemo();mode='home';clearTimeout(idleT);pathInit();const up=timeUp();const to=S.path;let from=Math.min(S.pathShown==null?to:S.pathShown,to);if(to-from>5)from=to-1;const b=Math.max(0,Math.min(from-2,END-9));
-  app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1>${pathHTML(from,b)}${up?`<div class="row" style="align-items:center"><button class="btn play off" id="go" aria-label="Bis morgen">${px(ART.moon)}<span class="zz px">z z z</span></button></div>`:`<div class="row" style="align-items:center"><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button><button class="btn" id="col" aria-label="Sammlung">${px(ART.book)}</button></div>`}</div>`;
+const PX=i=>1.6+i*3.12;
+function pathHTML(p){const o=[],g=nextMS(p);for(let i=0;i<=END;i++)o.push(`<div class="st ${i>p?'ahead':''}" data-i="${i}" style="left:${PX(i)}%">${px(ART.grass)}</div>`);
+  for(let i=1;i<END;i++)if(isMS(i)&&i!==p)o.push(`<div class="ob ${i===g?'goal':''}" data-i="${i}" style="left:${PX(i)}%">${px(i<p?ART.chesto:ART.chest,null,'',1)}</div>`);
+  o.push(`<div class="ob castle ${g===END?'goal':''}" data-i="${END}" style="left:${PX(END)}%">${px(ART.castle,null,'',1)}</div>`);
+  o.push(`<div class="fig" id="fig" style="left:${PX(p)}%">${px(ART.hero,null,'',1)}</div>`);return `<div class="path" aria-label="Weg">${o.join('')}</div>`}
+function home(){endDemo();mode='home';clearTimeout(idleT);pathInit();const up=timeUp();const to=S.path;let from=Math.min(S.pathShown==null?to:S.pathShown,to);if(to-from>5)from=to-1;
+  app.innerHTML=bar()+`<div class="stage home"><h1 class="title px">Word World</h1>${pathHTML(from)}${up?`<div class="row" style="align-items:center"><button class="btn play off" id="go" aria-label="Bis morgen">${px(ART.moon)}<span class="zz px">z z z</span></button></div>`:`<div class="row" style="align-items:center"><button class="btn play" id="go" aria-label="Spielen">${icons.play}</button><button class="btn" id="col" aria-label="Sammlung">${px(ART.book)}</button></div>`}</div>`;
   if(up){const g=app.querySelector('#go');g.onclick=()=>{g.classList.remove('nope');void g.offsetWidth;g.classList.add('nope')};wireLock();return}
   app.querySelector('#go').onclick=()=>start(null);app.querySelector('#col').onclick=()=>{unlock();collection()};if(!S.sessions&&from===to)showHand(app.querySelector('#go'));wireLock();
   if(from<to){let i=from;const fig=app.querySelector('#fig');
     const step=()=>{if(mode!=='home'||!app.contains(fig))return;if(i>=to){S.pathShown=to;save();return}i++;
-      fig.style.left=((i-b)*10)+'%';fig.classList.remove('hop');void fig.offsetWidth;fig.classList.add('hop');tone([[520+i%3*60,.07]]);
+      fig.style.left=PX(i)+'%';fig.classList.remove('hop');void fig.offsetWidth;fig.classList.add('hop');tone([[520+i%3*60,.07]]);
       const st=app.querySelector(`.st[data-i="${i}"]`);st&&st.classList.remove('ahead');
       const ob=app.querySelector(`.ob[data-i="${i}"]`);
       if(ob&&ob.classList.contains('castle')){setTimeout(()=>{ob.classList.remove('goal');ob.classList.add('boom');yay();setTimeout(yay,500);setTimeout(yay,1000);S.dias+=10;S.pathShown=i;S.done1=Date.now();save();const c=app.querySelector('#cnt span');if(c)c.textContent=S.dias;setTimeout(()=>sayKey('great_job'),300);setTimeout(step,2500)},450)}
       else if(ob){setTimeout(()=>{ob.classList.remove('goal');ob.innerHTML=px(ART.chesto);ob.classList.add('boom');yay();S.dias+=5;S.pathShown=i;save();const c=app.querySelector('#cnt span');if(c)c.textContent=S.dias;
-          setTimeout(()=>sayKey('great_job'),300);setTimeout(()=>{ob.classList.add('gone');const g=nextMS(i),n=app.querySelector(`.ob[data-i="${g}"]`);n&&n.classList.add('goal')},1600);setTimeout(step,2300)},450)}
+          setTimeout(()=>sayKey('great_job'),300);setTimeout(()=>{const g=nextMS(i),n=app.querySelector(`.ob[data-i="${g}"]`);n&&n.classList.add('goal')},1600);setTimeout(step,2300)},450)}
       else setTimeout(step,650)};
     (clipsP||Promise.resolve()).then(()=>setTimeout(step,700))}}
 function collection(){if(timeUp())return home();endDemo();mode='col';clearTimeout(idleT);S.story=S.story||{};
@@ -546,8 +546,8 @@ function fmtDue(t){const d=Math.round((startOfDay(t)-startOfDay(Date.now()))/DAY
 async function parent(){const now=Date.now(),all=Object.keys(WORDS),st=all.map(w=>status(w,now)[0]);
   const cnt=k=>st.filter(x=>x===k).length,dueTom=all.filter(w=>S.cards[w]&&S.cards[w].S&&S.cards[w].due<=startOfDay(now)+2*DAY).length;
   const p=document.createElement('div');p.className='panel';
-  p.innerHTML=`<div class="sheet"><button class="pbtn close" id="x">Schließen</button><h2>Leos Fortschritt</h2>
-   <p>${S.sessions} ${S.sessions===1?'Runde':'Runden'} gespielt, ${S.dias} Diamanten gesammelt.</p><p>Heute gespielt: ${Math.floor(dayGet()/60000)} von 12 Minuten (fest eingestellt; die laufende Runde darf fertig gespielt werden).</p><p>Weg: Schritt ${S.path||0} von ${END}${(S.path||0)>=END?' – Burg erreicht, Level 1 geschafft!':', nächstes Ziel bei Schritt '+nextMS(S.path||0)}. Freigeschaltet: ${MS.filter(m=>opened(m.t)).map(m=>MSN[m.t]).join(', ')||'nur Hören &amp; Antippen'}${MS.find(m=>!opened(m.t))?'. Als Nächstes: '+MSN[MS.find(m=>!opened(m.t)).t]+' (Schritt '+MS.find(m=>!opened(m.t)).at+')':''}.</p>
+  p.innerHTML=`<div class="sheet"><button class="pbtn close" id="x">Schließen</button><h2>Fortschritt</h2>
+   <p>${S.sessions} ${S.sessions===1?'Runde':'Runden'} gespielt, ${S.dias} Diamanten gesammelt.</p><p>Insgesamt gespielt: ${fmtMin(S.totalMs||0)}</p><p>Heute gespielt: ${Math.floor(dayGet()/60000)} von 15 Minuten.</p>
    <div class="sum"><div><b>${cnt('sure')}</b>sitzen (≥ 7 Tage)</div><div><b>${cnt('learn')}</b>werden geübt</div><div><b>${cnt('due')}</b>heute fällig</div><div><b>${cnt('new')}</b>noch neu</div></div>
    <p class="note">„Sitzt“ heißt: Der Planer schätzt, dass Leo das Wort noch mindestens eine Woche sicher erkennt. Bis morgen fällig: ${dueTom} Wörter. Pro Runde kommen 1–3 neue Wörter dazu, je nachdem wie viel zu wiederholen ist.</p>
    ${THEMES.map(t=>`<h3>${t.de}</h3><div class="words">${t.words.map(w=>{const [k,l]=status(w,now),c=S.cards[w];const tip=c&&c.S?` title="nächste Wiederholung ${fmtDue(c.due)} · richtig ${c.ok||0}, falsch ${c.miss||0}"`:'';
@@ -564,21 +564,19 @@ async function parent(){const now=Date.now(),all=Object.keys(WORDS),st=all.map(w
    <p class="note">20 zufällige bekannte Wörter ohne Hilfen. Der Test ändert die Wiederholungsplanung nicht. Empfehlung: alle 4 Wochen.</p>
    <div class="set"><button class="pbtn dark" id="lt" ${seenWords().length<8?'disabled':''}>Test starten</button>${seenWords().length<8?'<span class="note">ab 8 gelernten Wörtern</span>':''}</div>
    ${(S.tests||[]).length?`<div class="mini">${S.tests.slice(-6).map(t=>`<span class="w"><span>${new Date(t.d).toLocaleDateString('de-AT',{day:'numeric',month:'short'})}: ${t.ok}/${t.n} (${Math.round(t.ok/t.n*100)} %)</span></span>`).join('')}</div>`:''}
-   <h3>Stimme</h3><div class="set"><select id="vs" aria-label="Stimme">${voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}" ${pickVoice()===v?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option>'+(tts?'Claude-Stimme':'Keine englische Stimme gefunden')+'</option>'}</select>
-   <label>Tempo <input type="range" id="rt" min="0.6" max="1.1" step="0.05" value="${S.set.rate}"></label><button class="pbtn" id="tv">Test Systemstimme</button><button class="pbtn" id="tc">Test Aufnahme</button></div>
+   <h3>Quellen der Aufnahmen</h3>
    <p class="note">Die Wörter sind fertig aufgenommene Sprachdateien: teils echte Sprecher aus Wikimedia Commons (freie Lizenzen; Wort, Urheber, Lizenz: <a href="https://commons.wikimedia.org/wiki/File:En-us-ball.ogg" target="_blank" rel="noopener">ball</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-bed.ogg" target="_blank" rel="noopener">bed</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-uk-blue.ogg" target="_blank" rel="noopener">blue</a> (Association Shtooka, Judith Franck, CC BY 3.0 us), <a href="https://commons.wikimedia.org/wiki/File:En-us-boy.ogg" target="_blank" rel="noopener">boy</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-bread.ogg" target="_blank" rel="noopener">bread</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-brown.ogg" target="_blank" rel="noopener">brown</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-car.ogg" target="_blank" rel="noopener">car</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-carrot.ogg" target="_blank" rel="noopener">carrot</a> (No machine-readable author provided. Dvortygirl assumed (based on copyright claims)., CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-chair.ogg" target="_blank" rel="noopener">chair</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-cheese.ogg" target="_blank" rel="noopener">cheese</a> (No machine-readable author provided. Dvortygirl assumed (based on copyright claims)., CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-cow.ogg" target="_blank" rel="noopener">cow</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-cup.ogg" target="_blank" rel="noopener">cup</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-door.ogg" target="_blank" rel="noopener">door</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-ear.ogg" target="_blank" rel="noopener">ear</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-egg.ogg" target="_blank" rel="noopener">egg</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-eight.ogg" target="_blank" rel="noopener">eight</a> (recorded by TheDaveRoss, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-uk-fish.ogg" target="_blank" rel="noopener">fish</a> (Association Shtooka, Judith Franck, CC BY 3.0 us), <a href="https://commons.wikimedia.org/wiki/File:En-us-five.ogg" target="_blank" rel="noopener">five</a> (Dvortygirl, Public domain), <a href="https://commons.wikimedia.org/wiki/File:En-au-flower.ogg" target="_blank" rel="noopener">flower</a> (Commander Keane, CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:En-uk-foot.ogg" target="_blank" rel="noopener">foot</a> (Association Shtooka, Judith Franck, CC BY 3.0 us), <a href="https://commons.wikimedia.org/wiki/File:En-au-four.ogg" target="_blank" rel="noopener">four</a> (Commander Keane, CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-girl.ogg" target="_blank" rel="noopener">girl</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-hair.ogg" target="_blank" rel="noopener">hair</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-mom.ogg" target="_blank" rel="noopener">mom</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-nose.ogg" target="_blank" rel="noopener">nose</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-pig.ogg" target="_blank" rel="noopener">pig</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-uk-red.ogg" target="_blank" rel="noopener">red</a> (Association Shtooka, Judith Franck, CC BY 3.0 us), <a href="https://commons.wikimedia.org/wiki/File:En-us-seven.ogg" target="_blank" rel="noopener">seven</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-ship.ogg" target="_blank" rel="noopener">ship</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-shoe.ogg" target="_blank" rel="noopener">shoe</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-au-six.ogg" target="_blank" rel="noopener">six</a> (Commander Keane, CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-spider.ogg" target="_blank" rel="noopener">spider</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-Sun.ogg" target="_blank" rel="noopener">sun</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-three.ogg" target="_blank" rel="noopener">three</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-tree.ogg" target="_blank" rel="noopener">tree</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-two.ogg" target="_blank" rel="noopener">two</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-uk-white.ogg" target="_blank" rel="noopener">white</a> (Association Shtooka, Judith Franck, CC BY 3.0 us), <a href="https://commons.wikimedia.org/wiki/File:En-uk-yellow.ogg" target="_blank" rel="noopener">yellow</a> (unbekannt, Public domain), <a href="https://commons.wikimedia.org/wiki/File:En-us-yes.ogg" target="_blank" rel="noopener">yes</a> (Dvortygirl, CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-au-rabbit.ogg" target="_blank" rel="noopener">rabbit</a> (Commander Keane, CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-star.ogg" target="_blank" rel="noopener">star</a> (No machine-readable author provided. Dvortygirl assumed (based on copyright claims)., CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:En-us-hat.ogg" target="_blank" rel="noopener">hat</a> (Dvortygirl, CC BY-SA 3.0); rauschgefiltert und gekürzt), sonst künstliche Stimme „Piper“. Jede Datei ist per Spracherkennung geprüft. Die Systemstimme springt nur ein, wenn eine Datei fehlt, z. B. für neu hinzugefügte Wörter. Auf dem iPad klingen die „Erweiterten“ Stimmen deutlich besser: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch.</p>
    <h3>Speicherort</h3><p class="note">${where}</p>
    <div id="inst"></div>
+   <h3>App-Version</h3><div class="set"><span class="note" id="apv">Version ${APPV}</span>${"serviceWorker" in navigator&&location.protocol==='https:'||location.hostname==='localhost'?'<button class="pbtn dark" id="upd">Neue Version laden</button>':''}</div><span class="note" id="updm"></span>
    <h3>Zurücksetzen</h3><div class="set"><button class="pbtn red" id="rs">Fortschritt löschen</button><span id="rsq"></span></div></div>`;
   document.body.appendChild(p);
   p.querySelector('#x').onclick=()=>{p.remove();if(mode==='home')home()};
-  p.querySelector('#vs').onchange=e=>{S.set.voice=e.target.value;save()};
-  p.querySelector('#rt').onchange=e=>{S.set.rate=+e.target.value;save()};
-  p.querySelector('#tv').onclick=()=>say('Hello Leo! dog.');p.querySelector('#tc').onclick=()=>{unlock();sayKey('hello_leo')};
   p.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{p.remove();demoStart(b.dataset.demo)});
   p.querySelector('#lt').onclick=()=>{p.remove();start('test')};
   p.querySelector('#sc').onclick=()=>{p.remove();speakCheck()};
   p.querySelector('#spk').onchange=async e=>{const m=p.querySelector('#spkm');if(e.target.checked){try{unlock();await getMic();S.set.speak=true;m.textContent=' Mikrofon erlaubt.'}catch(err){e.target.checked=false;S.set.speak=false;m.textContent=' Mikrofon nicht verfügbar. In der Claude-Ansicht ist es gesperrt, in der eigenen App-Version (GitHub) funktioniert es.'}}else S.set.speak=false;save()};
+  const ub=p.querySelector('#upd');if(ub)ub.onclick=()=>appUpdate(t=>{const m=p.querySelector('#updm');if(m)m.textContent=t});
   p.querySelector('#rs').onclick=()=>{const q=p.querySelector('#rsq');q.innerHTML='Wirklich alles löschen? <button class="pbtn red" id="rs2">Ja, löschen</button>';
     q.querySelector('#rs2').onclick=()=>{S.cards={};S.dias=0;S.sessions=0;S.path=0;S.pathShown=0;S.tests=[];S.spk={};save();p.remove();home()}};
   try{const d=await window.claude?.use?.('desktop');const st=d&&await d.install.state();const box=p.querySelector('#inst');
@@ -593,6 +591,17 @@ function speakCheck(){unlock();const list=seenWords().sort((a,b)=>((S.spk||{})[a
     p.querySelector('#vp').onclick=()=>sayKey(w);p.querySelector('#cx').onclick=()=>{p.remove();home()};
     p.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;S.spk=S.spk||{};const x=S.spk[w]=S.spk[w]||{ok:0,no:0};x[r]++;x.res=r;x.last=Date.now();if(r==='ok'){okN++;yay()}else sayKey(w);save();i++;setTimeout(show,r==='ok'?300:1200)})};
   show()}
+function swAsk(w,msg){return new Promise(ok=>{const ch=new MessageChannel();const t=setTimeout(()=>ok(null),4000);ch.port1.onmessage=e=>{clearTimeout(t);ok(e.data)};w.postMessage(msg,[ch.port2])})}
+async function appUpdate(say){try{say('Prüfe, ob es eine neue Version gibt …');
+  const ac2=new AbortController();const to=setTimeout(()=>ac2.abort(),12000);
+  let txt='';try{const gh=location.hostname.endsWith('github.io'),sub=location.pathname.replace(/^\/[^/]+\//,'').replace(/[^/]*$/,'');const r=await fetch(gh?'https://raw.githubusercontent.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/main/'+sub+'sw.js?c='+Date.now():'sw.js?c='+Date.now(),{cache:'no-store',signal:ac2.signal});txt=await r.text()}catch(e){clearTimeout(to);return say('Keine Internetverbindung. Bitte später nochmal.')}clearTimeout(to);
+  const m=txt.match(/const C='leo-([a-z0-9]+)'/);if(!m)return say('Update-Server antwortet nicht richtig. Bitte später nochmal.');
+  if(m[1]===APPV)return say('Du hast schon die neueste Version ('+APPV+').');
+  say('Lade Version '+m[1]+' …');
+  try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}catch(e){}
+  try{const pre=APPV.startsWith('t')?['leo-tv','leo-meta-test']:['leo-v','leo-meta-live'];const ks=await caches.keys();await Promise.all(ks.filter(k=>pre.some(x=>k.startsWith(x))).map(k=>caches.delete(k)))}catch(e){}
+  location.replace(location.pathname+'?u='+Date.now())}catch(e){say('Update fehlgeschlagen: '+e.message)}}
+function fmtMin(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?h+' Std. '+(m%60)+' Min.':m+' Min.'}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 drawWorld();home();
